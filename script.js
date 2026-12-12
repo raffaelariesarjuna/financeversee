@@ -1121,8 +1121,8 @@ function renderGameCenter() {
           <span>Market Strategy</span>
           <span>Interactive</span>
         </div>
-        <button class="game-disabled-button" disabled>
-          COMING SOON
+        <button class="game-play-button" id="openMarketGame">
+        PLAY GAME →
         </button>
       </article>
 
@@ -1442,3 +1442,386 @@ document.getElementById("dynamicPage").addEventListener("click", event => {
     startEconomicMatch();
   }
 });
+
+// ======================================
+// FINANCEVERSE - MARKET MASTER
+// ======================================
+
+const marketRounds = [
+  { product: "Fresh Orange Juice", baseDemand: 24, event: "Cuaca panas membuat banyak orang mencari minuman segar." },
+  { product: "School Lunch Box", baseDemand: 22, event: "Permintaan meningkat karena banyak siswa membutuhkan bekal." },
+  { product: "Chocolate Cookies", baseDemand: 25, event: "Produk sedang populer di kalangan pembeli." },
+  { product: "Reusable Bottle", baseDemand: 18, event: "Banyak pembeli mulai membandingkan harga." },
+  { product: "Healthy Snack", baseDemand: 23, event: "Kesadaran hidup sehat meningkatkan minat pembeli." }
+];
+
+const marketPrices = [8, 10, 12, 14, 16];
+const marketUnitCost = 6;
+const marketStock = 30;
+
+let marketState = {
+  round: 0,
+  cash: 0,
+  totalRevenue: 0,
+  totalCost: 0,
+  totalProfit: 0,
+  decisions: [],
+  finished: false,
+  selectedPrice: 10
+};
+
+// OPEN MARKET MASTER
+
+function renderMarketMaster() {
+  marketState = {
+    round: 0,
+    cash: 0,
+    totalRevenue: 0,
+    totalCost: 0,
+    totalProfit: 0,
+    decisions: [],
+    finished: false,
+    selectedPrice: 10
+  };
+
+  const dynamicPage = document.getElementById("dynamicPage");
+
+  dynamicPage.innerHTML = `
+    <div class="market-intro">
+      <div class="market-icon">📈</div>
+      <p class="section-label">BUSINESS STRATEGY SIMULATION</p>
+      <h2>MARKET <span>MASTER.</span></h2>
+      <p>Become a smart entrepreneur. Set your price, understand demand, and grow your profit.</p>
+
+      <div class="market-rules">
+        <div><strong>5</strong><small>Market Rounds</small></div>
+        <div><strong>30</strong><small>Stock / Round</small></div>
+        <div><strong>6</strong><small>Cost / Unit</small></div>
+      </div>
+
+      <div class="market-how">
+        <h3>HOW TO PLAY</h3>
+        <p>1. Choose a selling price for your product.</p>
+        <p>2. The market responds to your price decision.</p>
+        <p>3. Review the number of products sold and your profit.</p>
+        <p>4. Complete all five rounds and collect XP!</p>
+      </div>
+
+      <button class="game-play-button" id="startMarketGame">
+        START BUSINESS →
+      </button>
+    </div>
+  `;
+
+  dynamicPage.classList.remove("hidden");
+}
+
+// RENDER MARKET ROUND
+
+function renderMarketRound() {
+  const round = marketRounds[marketState.round];
+  const dynamicPage = document.getElementById("dynamicPage");
+
+  marketState.selectedPrice = 10;
+
+  dynamicPage.innerHTML = `
+    <div class="market-game">
+      <div class="market-top">
+        <button class="match-back-button" id="marketExit">← Exit Game</button>
+        <span class="section-label">MARKET MASTER · ROUND ${marketState.round + 1}/5</span>
+      </div>
+
+      <div class="market-stats">
+        <div><small>YOUR CASH</small><strong>${marketState.cash} coins</strong></div>
+        <div><small>TOTAL PROFIT</small><strong>${marketState.totalProfit} coins</strong></div>
+        <div><small>ROUND</small><strong>${marketState.round + 1}/5</strong></div>
+      </div>
+
+      <div class="market-product-card">
+        <p class="section-label">YOUR PRODUCT</p>
+        <div class="market-product-icon">📦</div>
+        <h2>${round.product}</h2>
+        <p>${round.event}</p>
+
+        <div class="market-product-info">
+          <div><small>STOCK AVAILABLE</small><strong>${marketStock} units</strong></div>
+          <div><small>COST PER UNIT</small><strong>${marketUnitCost} coins</strong></div>
+        </div>
+      </div>
+
+      <div class="market-price-card">
+        <p class="section-label">YOUR BUSINESS DECISION</p>
+        <h3>Set Your Selling Price</h3>
+        <p>Choose the price that you think customers will accept.</p>
+
+        <div class="market-price-options">
+          ${marketPrices.map(price => `
+            <button
+              class="market-price-option ${price === 10 ? "selected" : ""}"
+              data-market-price="${price}"
+            >
+              ${price}
+              <small>coins</small>
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="market-price-preview">
+          <small>SELECTED SELLING PRICE</small>
+          <strong id="selectedMarketPrice">10 coins</strong>
+          <small>Estimated profit per unit: <span id="unitProfitPreview">4 coins</span></small>
+        </div>
+
+        <button class="game-play-button" id="confirmMarketPrice">
+          CONFIRM PRICE →
+        </button>
+      </div>
+    </div>
+  `;
+
+  dynamicPage.classList.remove("hidden");
+}
+
+// SELECT PRICE
+
+function selectMarketPrice(price) {
+  marketState.selectedPrice = price;
+
+  document.querySelectorAll(".market-price-option").forEach(button => {
+    button.classList.toggle(
+      "selected",
+      Number(button.dataset.marketPrice) === price
+    );
+  });
+
+  document.getElementById("selectedMarketPrice").textContent =
+    price + " coins";
+
+  document.getElementById("unitProfitPreview").textContent =
+    (price - marketUnitCost) + " coins";
+}
+
+// CALCULATE MARKET RESPONSE
+
+function calculateMarketResult() {
+  const round = marketRounds[marketState.round];
+  const price = marketState.selectedPrice;
+
+  // Higher prices generally reduce demand.
+  const marketVariation = Math.floor(Math.random() * 5) - 2;
+
+  const demand = Math.max(
+    3,
+    Math.min(
+      30,
+      round.baseDemand - ((price - 10) * 3) + marketVariation
+    )
+  );
+
+  const sold = Math.min(demand, marketStock);
+  const revenue = sold * price;
+  const cost = sold * marketUnitCost;
+  const profit = revenue - cost;
+
+  marketState.cash += revenue;
+  marketState.totalRevenue += revenue;
+  marketState.totalCost += cost;
+  marketState.totalProfit += profit;
+
+  marketState.decisions.push({
+    product: round.product,
+    price,
+    demand,
+    sold,
+    revenue,
+    cost,
+    profit
+  });
+
+  renderMarketResult({
+    price,
+    demand,
+    sold,
+    revenue,
+    cost,
+    profit
+  });
+}
+
+// SHOW ROUND RESULT
+
+function renderMarketResult(result) {
+  const dynamicPage = document.getElementById("dynamicPage");
+
+  const profitClass = result.profit >= 0
+    ? "market-profit-positive"
+    : "market-profit-negative";
+
+  dynamicPage.innerHTML = `
+    <div class="market-result-round">
+      <p class="section-label">MARKET RESPONSE · ROUND ${marketState.round + 1}</p>
+      <h2>Here's Your <span>Market Result.</span></h2>
+
+      <div class="market-result-highlight">
+        <small>YOUR PROFIT</small>
+        <strong class="${profitClass}">${result.profit} coins</strong>
+        <p>${result.profit >= 0 ? "Your business made a profit!" : "Your business experienced a loss."}</p>
+      </div>
+
+      <div class="market-result-grid">
+        <div><small>Selling Price</small><strong>${result.price}</strong></div>
+        <div><small>Market Demand</small><strong>${result.demand}</strong></div>
+        <div><small>Products Sold</small><strong>${result.sold}</strong></div>
+        <div><small>Revenue</small><strong>${result.revenue}</strong></div>
+        <div><small>Total Cost</small><strong>${result.cost}</strong></div>
+        <div><small>Profit</small><strong>${result.profit}</strong></div>
+      </div>
+
+      <div class="market-learning-note">
+        <h3>💡 ECONOMICS INSIGHT</h3>
+        <p>
+          ${result.price > 10
+            ? "A higher selling price generally reduces the quantity demanded. You may earn more per unit, but fewer customers may buy your product."
+            : result.price < 10
+              ? "A lower selling price can encourage more customers to buy. However, your profit per unit becomes smaller."
+              : "At this price, compare your revenue and costs. A good business decision considers both demand and profit per unit."}
+        </p>
+      </div>
+
+      <button class="game-play-button" id="nextMarketRound">
+        ${marketState.round === 4 ? "VIEW FINAL REPORT →" : "NEXT MARKET ROUND →"}
+      </button>
+    </div>
+  `;
+
+  dynamicPage.classList.remove("hidden");
+}
+
+// NEXT ROUND
+
+function nextMarketRound() {
+  marketState.round++;
+
+  if (marketState.round >= marketRounds.length) {
+    finishMarketMaster();
+  } else {
+    renderMarketRound();
+  }
+}
+
+// FINAL REPORT
+
+function finishMarketMaster() {
+  marketState.finished = true;
+
+  const earnedXP = Math.max(
+    10,
+    10 + Math.floor(marketState.totalProfit / 20)
+  );
+
+  const averageProfit = Math.round(
+    marketState.totalProfit / marketRounds.length
+  );
+
+  const dynamicPage = document.getElementById("dynamicPage");
+
+  dynamicPage.innerHTML = `
+    <div class="market-final-result">
+      <div class="market-icon">🏆</div>
+      <p class="section-label">BUSINESS SIMULATION COMPLETED</p>
+      <h2>MARKET <span>MASTER!</span></h2>
+      <p>You have completed all five market rounds.</p>
+
+      <div class="market-final-profit">
+        <small>TOTAL BUSINESS PROFIT</small>
+        <strong>${marketState.totalProfit} coins</strong>
+      </div>
+
+      <div class="market-final-stats">
+        <div><strong>${marketState.totalRevenue}</strong><small>Total Revenue</small></div>
+        <div><strong>${marketState.totalCost}</strong><small>Total Cost</small></div>
+        <div><strong>${earnedXP}</strong><small>XP Earned</small></div>
+      </div>
+
+      <h3>YOUR BUSINESS REPORT</h3>
+
+      <div class="market-report-list">
+        ${marketState.decisions.map((item, index) => `
+          <div class="market-report-row">
+            <span>${index + 1}. ${item.product}</span>
+            <strong>${item.profit} coins</strong>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="market-learning-note">
+        <h3>✦ WHAT DID YOU LEARN?</h3>
+        <p>
+          Selling price influences demand. Revenue is calculated by multiplying
+          the selling price by the number of products sold. Profit is revenue
+          minus total production cost.
+        </p>
+      </div>
+
+      <button class="game-play-button" id="playMarketAgain">
+        PLAY AGAIN ↻
+      </button>
+
+      <button class="match-back-button" id="marketBackToCenter">
+        BACK TO GAME CENTER
+      </button>
+    </div>
+  `;
+
+  const xpDisplay = document.getElementById("xpValue");
+
+  if (xpDisplay) {
+    const currentXP = Number(xpDisplay.textContent) || 120;
+    xpDisplay.textContent = currentXP + earnedXP;
+  }
+}
+
+// MARKET MASTER EVENTS
+
+document.getElementById("dynamicPage").addEventListener("click", event => {
+  const target = event.target;
+
+  if (target.closest("#openMarketGame")) {
+    renderMarketMaster();
+  }
+
+  if (target.closest("#startMarketGame")) {
+    marketState.round = 0;
+    renderMarketRound();
+  }
+
+  const priceButton = target.closest("[data-market-price]");
+
+  if (priceButton) {
+    selectMarketPrice(Number(priceButton.dataset.marketPrice));
+  }
+
+  if (target.closest("#confirmMarketPrice")) {
+    calculateMarketResult();
+  }
+
+  if (target.closest("#nextMarketRound")) {
+    nextMarketRound();
+  }
+
+  if (target.closest("#playMarketAgain")) {
+    renderMarketMaster();
+  }
+
+  if (target.closest("#marketBackToCenter")) {
+    renderGameCenter();
+  }
+
+  if (target.closest("#marketExit")) {
+    if (confirm("Exit Market Master? Your current progress will be lost.")) {
+      renderGameCenter();
+    }
+  }
+});
+
+

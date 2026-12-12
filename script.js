@@ -475,6 +475,13 @@ if (page === "learning") {
     renderLearningCenter();
     return;
 }
+
+if (page === "quiz") {
+    document.getElementById("pageHeading").textContent = "Quiz Arena";
+    renderQuizArena();
+    return;
+}
+
     const content = pageContent[page];
 
     if (!content) return;
@@ -538,3 +545,497 @@ document.getElementById("logoutButton").addEventListener("click", () => {
 });
 
 console.log("FINANCEVERSE universe is ready!");
+
+// ======================================
+// FINANCEVERSE - QUIZ ARENA
+// ======================================
+
+// BANK SOAL EKONOMI KELAS X
+
+const quizQuestions = [
+  {
+    question: "Apa yang dipelajari dalam ilmu ekonomi?",
+    options: [
+      "Cara manusia memenuhi kebutuhan dengan sumber daya terbatas",
+      "Cara manusia menghindari seluruh kebutuhan",
+      "Cara membuat semua barang secara gratis",
+      "Cara menggunakan uang tanpa batas"
+    ],
+    answer: 0,
+    explanation: "Ilmu ekonomi mempelajari pilihan manusia dalam memenuhi kebutuhan dengan sumber daya yang terbatas."
+  },
+  {
+    question: "Mengapa kelangkaan dapat terjadi?",
+    options: [
+      "Semua barang tersedia tanpa batas",
+      "Kebutuhan manusia terbatas",
+      "Sumber daya terbatas sementara kebutuhan manusia beragam",
+      "Manusia tidak memiliki kebutuhan"
+    ],
+    answer: 2,
+    explanation: "Kelangkaan terjadi karena sumber daya yang tersedia terbatas dibandingkan kebutuhan manusia."
+  },
+  {
+    question: "Berikut ini yang termasuk kebutuhan primer adalah ...",
+    options: [
+      "Mobil mewah",
+      "Makanan",
+      "Perhiasan",
+      "Liburan ke luar negeri"
+    ],
+    answer: 1,
+    explanation: "Makanan termasuk kebutuhan primer karena diperlukan untuk mempertahankan kehidupan."
+  },
+  {
+    question: "Biaya peluang adalah ...",
+    options: [
+      "Seluruh uang yang dimiliki seseorang",
+      "Biaya untuk membeli barang mewah",
+      "Nilai alternatif terbaik yang dikorbankan",
+      "Harga semua barang di pasar"
+    ],
+    answer: 2,
+    explanation: "Biaya peluang merupakan nilai alternatif terbaik yang dilepaskan ketika seseorang memilih suatu pilihan."
+  },
+  {
+    question: "Kegiatan menghasilkan atau menambah nilai guna barang disebut ...",
+    options: [
+      "Konsumsi",
+      "Distribusi",
+      "Produksi",
+      "Investasi"
+    ],
+    answer: 2,
+    explanation: "Produksi adalah kegiatan menghasilkan barang atau jasa maupun menambah nilai gunanya."
+  },
+  {
+    question: "Kegiatan menyalurkan barang dari produsen kepada konsumen disebut ...",
+    options: [
+      "Produksi",
+      "Distribusi",
+      "Konsumsi",
+      "Tabungan"
+    ],
+    answer: 1,
+    explanation: "Distribusi merupakan kegiatan menyalurkan barang atau jasa dari produsen kepada konsumen."
+  },
+  {
+    question: "Siapakah yang berperan sebagai konsumen dalam kegiatan ekonomi?",
+    options: [
+      "Rumah tangga konsumen",
+      "Pabrik saja",
+      "Pemerintah saja",
+      "Pedagang grosir saja"
+    ],
+    answer: 0,
+    explanation: "Rumah tangga konsumen berperan menggunakan barang dan jasa untuk memenuhi kebutuhan."
+  },
+  {
+    question: "Ketika seseorang memilih membeli buku daripada menonton film, konsep ekonomi yang berkaitan dengan pilihan tersebut adalah ...",
+    options: [
+      "Kelangkaan saja",
+      "Biaya peluang",
+      "Distribusi",
+      "Inflasi"
+    ],
+    answer: 1,
+    explanation: "Memilih satu alternatif berarti mengorbankan alternatif lain. Hal ini berkaitan dengan biaya peluang."
+  }
+];
+
+// QUIZ STATE
+
+let quizState = {
+  questions: [],
+  current: 0,
+  score: 0,
+  xp: 0,
+  lives: 3,
+  timeLeft: 20,
+  timer: null,
+  answered: false,
+  finished: false
+};
+
+// OPEN QUIZ ARENA
+
+function renderQuizArena() {
+  stopQuizTimer();
+
+  const dynamicPage = document.getElementById("dynamicPage");
+
+  dynamicPage.innerHTML = `
+    <div class="quiz-intro">
+      <div class="quiz-intro-icon">✦</div>
+      <p class="section-label">FINANCEVERSE CHALLENGE</p>
+      <h2>QUIZ <span>ARENA</span></h2>
+      <p>Test your knowledge. Collect XP. Become an Economics Explorer.</p>
+
+      <div class="quiz-rules">
+        <div><strong>8</strong><small>Questions</small></div>
+        <div><strong>20s</strong><small>Per Question</small></div>
+        <div><strong>♥ 3</strong><small>Lives</small></div>
+        <div><strong>+10</strong><small>Points</small></div>
+      </div>
+
+      <button class="quiz-start-button" id="startQuizButton">
+        START QUIZ <span>→</span>
+      </button>
+
+      <p class="quiz-hint">Choose the best answer before the timer runs out!</p>
+    </div>
+  `;
+
+  dynamicPage.classList.remove("hidden");
+}
+
+// START GAME
+
+function startQuiz() {
+  stopQuizTimer();
+
+  quizState = {
+    questions: [...quizQuestions],
+    current: 0,
+    score: 0,
+    xp: 0,
+    lives: 3,
+    timeLeft: 20,
+    timer: null,
+    answered: false,
+    finished: false
+  };
+
+  renderQuizQuestion();
+}
+
+// RENDER QUESTION
+
+function renderQuizQuestion() {
+  const dynamicPage = document.getElementById("dynamicPage");
+
+  if (quizState.lives <= 0 || quizState.current >= quizState.questions.length) {
+    finishQuiz();
+    return;
+  }
+
+  quizState.timeLeft = 20;
+  quizState.answered = false;
+
+  const question = quizState.questions[quizState.current];
+  const progress = (quizState.current / quizState.questions.length) * 100;
+
+  dynamicPage.innerHTML = `
+    <div class="quiz-game">
+      <div class="quiz-top-info">
+        <span>ECONOMICS · GRADE X</span>
+        <button class="quiz-exit" id="exitQuizButton">✕ EXIT</button>
+      </div>
+
+      <div class="quiz-status-grid">
+        <div class="quiz-status-card">
+          <small>YOUR SCORE</small>
+          <strong id="quizScore">${quizState.score}</strong>
+        </div>
+        <div class="quiz-status-card">
+          <small>YOUR XP</small>
+          <strong id="quizXP">${quizState.xp}</strong>
+        </div>
+        <div class="quiz-status-card">
+          <small>YOUR LIVES</small>
+          <strong id="quizLives">${"♥ ".repeat(quizState.lives)}${"♡ ".repeat(3 - quizState.lives)}</strong>
+        </div>
+      </div>
+
+      <div class="quiz-progress-info">
+        <span>QUESTION ${quizState.current + 1} OF ${quizState.questions.length}</span>
+        <span id="quizTimerText">20 SECONDS</span>
+      </div>
+
+      <div class="quiz-progress-track">
+        <div style="width:${progress}%"></div>
+      </div>
+
+      <div class="quiz-question-card">
+        <div class="quiz-question-number">QUESTION ${String(quizState.current + 1).padStart(2, "0")}</div>
+        <h2>${question.question}</h2>
+
+        <div class="quiz-timer-circle" id="quizTimerCircle">20</div>
+
+        <div class="quiz-options" id="quizOptions">
+          ${question.options.map((option, index) => `
+            <button class="quiz-option" data-answer="${index}">
+              <span class="option-letter">${String.fromCharCode(65 + index)}</span>
+              <span>${option}</span>
+            </button>
+          `).join("")}
+        </div>
+
+        <div id="quizFeedback" class="quiz-feedback hidden"></div>
+        <button id="nextQuestionButton" class="quiz-next-button hidden">
+          NEXT QUESTION →
+        </button>
+      </div>
+    </div>
+  `;
+
+  startQuizTimer();
+}
+
+// TIMER
+
+function startQuizTimer() {
+  stopQuizTimer();
+
+  updateQuizTimer();
+
+  quizState.timer = setInterval(() => {
+    if (quizState.answered || quizState.finished) {
+      stopQuizTimer();
+      return;
+    }
+
+    quizState.timeLeft--;
+    updateQuizTimer();
+
+    if (quizState.timeLeft <= 0) {
+      handleTimeOut();
+    }
+  }, 1000);
+}
+
+function stopQuizTimer() {
+  if (quizState.timer) {
+    clearInterval(quizState.timer);
+    quizState.timer = null;
+  }
+}
+
+function updateQuizTimer() {
+  const timerText = document.getElementById("quizTimerText");
+  const timerCircle = document.getElementById("quizTimerCircle");
+
+  if (timerText) {
+    timerText.textContent = quizState.timeLeft + " SECONDS";
+  }
+
+  if (timerCircle) {
+    timerCircle.textContent = quizState.timeLeft;
+    timerCircle.classList.toggle("timer-danger", quizState.timeLeft <= 5);
+  }
+}
+
+// ANSWER CHECKING
+
+function answerQuiz(selectedAnswer) {
+  if (quizState.answered || quizState.finished) return;
+
+  quizState.answered = true;
+  stopQuizTimer();
+
+  const question = quizState.questions[quizState.current];
+  const buttons = document.querySelectorAll(".quiz-option");
+  const feedback = document.getElementById("quizFeedback");
+
+  buttons.forEach(button => {
+    button.disabled = true;
+
+    const answer = Number(button.dataset.answer);
+
+    if (answer === question.answer) {
+      button.classList.add("answer-correct");
+    }
+
+    if (answer === selectedAnswer && answer !== question.answer) {
+      button.classList.add("answer-wrong");
+    }
+  });
+
+  if (selectedAnswer === question.answer) {
+    quizState.score += 10;
+    quizState.xp += 5;
+
+    feedback.className = "quiz-feedback feedback-correct";
+    feedback.innerHTML = `
+      <div class="feedback-icon">✦</div>
+      <strong>EXCELLENT! CORRECT ANSWER!</strong>
+      <p>+10 Points · +5 XP</p>
+      <small>${question.explanation}</small>
+    `;
+  } else {
+    quizState.lives--;
+
+    feedback.className = "quiz-feedback feedback-wrong";
+    feedback.innerHTML = `
+      <div class="feedback-icon">✕</div>
+      <strong>NOT QUITE! TRY AGAIN NEXT TIME.</strong>
+      <p>−1 Life</p>
+      <small>${question.explanation}</small>
+    `;
+  }
+
+  document.getElementById("quizScore").textContent = quizState.score;
+  document.getElementById("quizXP").textContent = quizState.xp;
+  document.getElementById("quizLives").textContent =
+    "♥ ".repeat(quizState.lives) + "♡ ".repeat(3 - quizState.lives);
+
+  const nextButton = document.getElementById("nextQuestionButton");
+
+  nextButton.textContent =
+    quizState.lives <= 0 || quizState.current === quizState.questions.length - 1
+      ? "VIEW MY RESULT →"
+      : "NEXT QUESTION →";
+
+  nextButton.classList.remove("hidden");
+}
+
+// TIME OUT
+
+function handleTimeOut() {
+  if (quizState.answered) return;
+
+  quizState.answered = true;
+  stopQuizTimer();
+
+  quizState.lives--;
+
+  const question = quizState.questions[quizState.current];
+  const buttons = document.querySelectorAll(".quiz-option");
+
+  buttons.forEach(button => {
+    button.disabled = true;
+
+    if (Number(button.dataset.answer) === question.answer) {
+      button.classList.add("answer-correct");
+    }
+  });
+
+  const feedback = document.getElementById("quizFeedback");
+
+  feedback.className = "quiz-feedback feedback-wrong";
+  feedback.innerHTML = `
+    <div class="feedback-icon">⌛</div>
+    <strong>TIME'S UP!</strong>
+    <p>−1 Life</p>
+    <small>${question.explanation}</small>
+  `;
+
+  document.getElementById("quizLives").textContent =
+    "♥ ".repeat(quizState.lives) + "♡ ".repeat(3 - quizState.lives);
+
+  const nextButton = document.getElementById("nextQuestionButton");
+
+  nextButton.textContent =
+    quizState.lives <= 0 || quizState.current === quizState.questions.length - 1
+      ? "VIEW MY RESULT →"
+      : "NEXT QUESTION →";
+
+  nextButton.classList.remove("hidden");
+}
+
+// NEXT QUESTION
+
+function nextQuizQuestion() {
+  if (!quizState.answered) return;
+
+  quizState.current++;
+  renderQuizQuestion();
+}
+
+// FINAL RESULT
+
+function finishQuiz() {
+  stopQuizTimer();
+
+  quizState.finished = true;
+
+  const dynamicPage = document.getElementById("dynamicPage");
+  const totalQuestions = quizState.questions.length;
+  const correctAnswers = quizState.score / 10;
+  const percentage = Math.round((correctAnswers / totalQuestions) * 100);
+
+  const resultTitle = percentage >= 80
+    ? "ECONOMICS MASTER!"
+    : percentage >= 50
+      ? "GREAT EXPLORER!"
+      : "KEEP EXPLORING!";
+
+  dynamicPage.innerHTML = `
+    <div class="quiz-result">
+      <div class="result-stars">✦ ✧ ✦</div>
+      <p class="section-label">MISSION COMPLETED</p>
+      <h2>${resultTitle}</h2>
+      <p class="muted">Your Economics Journey Result</p>
+
+      <div class="result-score-circle">
+        <strong>${percentage}%</strong>
+        <small>YOUR SCORE</small>
+      </div>
+
+      <div class="result-stats">
+        <div><strong>${quizState.score}</strong><small>Total Points</small></div>
+        <div><strong>${quizState.xp}</strong><small>XP Earned</small></div>
+        <div><strong>${correctAnswers}/${totalQuestions}</strong><small>Correct</small></div>
+      </div>
+
+      <p class="result-message">
+        ${quizState.lives <= 0
+          ? "You have used all your lives. Keep practicing and try again!"
+          : "Well done! You have completed the Economics Challenge!"}
+      </p>
+
+      <button class="quiz-start-button" id="retryQuizButton">
+        PLAY AGAIN ↻
+      </button>
+
+      <button class="quiz-back-button" id="quizHomeButton">
+        Back to Quiz Arena
+      </button>
+    </div>
+  `;
+
+  // UPDATE DEMO XP DISPLAY
+  const xpDisplay = document.getElementById("xpValue");
+
+  if (xpDisplay) {
+    const currentXP = Number(xpDisplay.textContent) || 120;
+    xpDisplay.textContent = currentXP + quizState.xp;
+  }
+}
+
+// QUIZ BUTTON EVENTS
+
+document.getElementById("dynamicPage").addEventListener("click", event => {
+  const target = event.target;
+
+  if (target.closest("#startQuizButton")) {
+    startQuiz();
+  }
+
+  if (target.closest(".quiz-option")) {
+    const button = target.closest(".quiz-option");
+    answerQuiz(Number(button.dataset.answer));
+  }
+
+  if (target.closest("#nextQuestionButton")) {
+    nextQuizQuestion();
+  }
+
+  if (target.closest("#retryQuizButton")) {
+    startQuiz();
+  }
+
+  if (target.closest("#quizHomeButton")) {
+    renderQuizArena();
+  }
+
+  if (target.closest("#exitQuizButton")) {
+    stopQuizTimer();
+
+    if (confirm("Exit this quiz? Your current progress will not be saved.")) {
+      renderQuizArena();
+    } else {
+      startQuizTimer();
+    }
+  }
+});

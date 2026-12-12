@@ -36,12 +36,14 @@
         ENTER UNIVERSE <span>→</span>
       </button>
     </div>
+
     <button id="skipIntro" class="skip-button">SKIP INTRO →</button>
   </section>
 
   <!-- LOGIN -->
   <section id="loginScreen" class="screen login-screen hidden">
     <div class="login-decoration"></div>
+
     <div class="login-panel">
       <span class="login-logo">✦ FINANCEVERSE</span>
       <p class="section-label">YOUR JOURNEY STARTS HERE</p>
@@ -49,16 +51,24 @@
       <p class="muted">Sign in and explore the world of economics.</p>
 
       <div class="role-picker">
-        <button class="role-button active" data-role="student">🎓 Student</button>
-        <button class="role-button" data-role="teacher">👩‍🏫 Teacher</button>
+        <button class="role-button active" data-role="student">
+          🎓 Student
+        </button>
+        <button class="role-button" data-role="teacher">
+          👩‍🏫 Teacher
+        </button>
       </div>
 
       <form id="loginForm">
         <label for="username">Username / Nama</label>
         <input id="username" type="text" placeholder="Enter your name" required>
+
         <label for="password">Password</label>
         <input id="password" type="password" placeholder="Enter password" required>
-        <button type="submit" class="login-submit">ENTER THE UNIVERSE <span>→</span></button>
+
+        <button type="submit" class="login-submit">
+          ENTER THE UNIVERSE <span>→</span>
+        </button>
       </form>
 
       <p class="demo-note">DEMO ACCESS — USE ANY USERNAME AND PASSWORD</p>
@@ -68,31 +78,77 @@
 
   <!-- DASHBOARD -->
   <section id="dashboardScreen" class="screen dashboard-screen hidden">
+
     <aside class="sidebar">
       <div class="sidebar-logo">✦ FINANCEVERSE</div>
       <p class="sidebar-caption">MAIN MENU</p>
 
       <nav id="sidebarNav">
-        <button class="side-link active" data-page="overview">⌂ <span>Dashboard</span></button>
-        <button class="side-link" data-page="quiz">⚡ <span>Quiz Arena</span></button>
-        <button class="side-link" data-page="games">🎮 <span>Game Center</span></button>
-        <button class="side-link" data-page="leaderboard">🏆 <span>Leaderboard</span></button>
-        <button class="side-link" data-page="achievements">🏅 <span>Achievements</span></button>
-        <button class="side-link" data-page="history">📜 <span>Game History</span></button>
-        <button class="side-link teacher-only hidden" data-page="teacher">👩‍🏫 <span>Teacher Dashboard</span></button>
+
+        <!-- MENU SISWA -->
+        <div class="student-only">
+          <button class="side-link active" data-page="overview">
+            ⌂ <span>Dashboard</span>
+          </button>
+
+          <button class="side-link" data-page="quiz">
+            ⚡ <span>Quiz Arena</span>
+          </button>
+
+          <button class="side-link" data-page="games">
+            🎮 <span>Game Center</span>
+          </button>
+
+          <button class="side-link" data-page="leaderboard">
+            🏆 <span>Leaderboard</span>
+          </button>
+
+          <button class="side-link" data-page="achievements">
+            🏅 <span>Achievements</span>
+          </button>
+
+          <button class="side-link" data-page="history">
+            📜 <span>Game History</span>
+          </button>
+        </div>
+
+        <!-- MENU GURU -->
+        <div class="teacher-only hidden">
+          <button class="side-link active" data-page="overview">
+            ⌂ <span>Dashboard</span>
+          </button>
+
+          <button class="side-link" data-page="teacher">
+            📝 <span>Question Management</span>
+          </button>
+
+          <button class="side-link" data-page="teacher">
+            👩‍🎓 <span>Student Monitoring</span>
+          </button>
+
+          <button class="side-link" data-page="teacher">
+            📊 <span>Game Reports</span>
+          </button>
+        </div>
+
       </nav>
 
       <div class="sidebar-bottom">
-        <button id="logoutButton" class="side-link logout">↪ <span>Logout</span></button>
+        <button id="logoutButton" class="side-link logout">
+          ↪ <span>Logout</span>
+        </button>
       </div>
     </aside>
 
     <main class="dashboard-main">
+
+      <!-- TOPBAR -->
       <header class="dashboard-topbar">
         <div>
           <p class="section-label">YOUR ECONOMICS ADVENTURE</p>
           <h2 id="pageTitle">Dashboard</h2>
         </div>
+
         <div class="user-chip">
           <div class="avatar" id="userAvatar">E</div>
           <div>
@@ -103,7 +159,8 @@
       </header>
 
       <!-- STUDENT OVERVIEW -->
-      <div id="studentOverview">
+      <div id="studentOverview" class="student-only">
+
         <section class="welcome-banner">
           <div>
             <p>WELCOME BACK, EXPLORER!</p>
@@ -119,11 +176,13 @@
             <h2 id="xpValue">0</h2>
             <small>Experience points</small>
           </article>
+
           <article class="stat-card">
             <span>YOUR LEVEL</span>
             <h2 id="levelValue">01</h2>
             <small>Explorer rank</small>
           </article>
+
           <article class="stat-card">
             <span>TOTAL SCORE</span>
             <h2 id="scoreValue">0</h2>
@@ -137,30 +196,60 @@
               <h3>Level Progress</h3>
               <span class="mini-badge" id="levelProgressText">0 / 100 XP</span>
             </div>
+
             <div class="progress-track">
               <div id="levelProgressBar" style="width:0%"></div>
             </div>
-            <p class="muted" id="levelMessage">Keep playing to earn more XP!</p>
+
+            <p class="muted" id="levelMessage">
+              Keep playing to earn more XP!
+            </p>
           </article>
 
           <article class="content-card">
             <h3>Daily Challenge ✦</h3>
-            <p class="muted">Complete one game today and earn experience points.</p>
-            <button class="small-primary" data-go="games">START CHALLENGE →</button>
+            <p class="muted">
+              Complete one game today and earn experience points.
+            </p>
+            <button class="small-primary" data-go="games">
+              START CHALLENGE →
+            </button>
           </article>
         </div>
 
         <h3 class="subheading">Explore Your Universe</h3>
+
         <div class="quick-grid">
-          <button class="quick-card" data-go="quiz"><span>⚡</span><strong>Quiz Arena</strong><small>Test your knowledge</small></button>
-          <button class="quick-card" data-go="games"><span>🎮</span><strong>Game Center</strong><small>Play and learn</small></button>
-          <button class="quick-card" data-go="leaderboard"><span>🏆</span><strong>Leaderboard</strong><small>See your ranking</small></button>
-          <button class="quick-card" data-go="achievements"><span>🏅</span><strong>Achievements</strong><small>Collect your rewards</small></button>
+          <button class="quick-card" data-go="quiz">
+            <span>⚡</span>
+            <strong>Quiz Arena</strong>
+            <small>Test your knowledge</small>
+          </button>
+
+          <button class="quick-card" data-go="games">
+            <span>🎮</span>
+            <strong>Game Center</strong>
+            <small>Play and learn</small>
+          </button>
+
+          <button class="quick-card" data-go="leaderboard">
+            <span>🏆</span>
+            <strong>Leaderboard</strong>
+            <small>See your ranking</small>
+          </button>
+
+          <button class="quick-card" data-go="achievements">
+            <span>🏅</span>
+            <strong>Achievements</strong>
+            <small>Collect your rewards</small>
+          </button>
         </div>
+
       </div>
 
       <!-- TEACHER OVERVIEW -->
-      <div id="teacherOverview" class="hidden">
+      <div id="teacherOverview" class="teacher-only hidden">
+
         <section class="welcome-banner">
           <div>
             <p>TEACHER CONTROL CENTER</p>
@@ -169,19 +258,48 @@
           </div>
           <div class="welcome-planet">📚</div>
         </section>
+
         <div class="stats-grid">
-          <article class="stat-card"><span>REGISTERED PLAYERS</span><h2 id="teacherPlayers">0</h2><small>Local demo records</small></article>
-          <article class="stat-card"><span>GAMES COMPLETED</span><h2 id="teacherGames">0</h2><small>Total attempts</small></article>
-          <article class="stat-card"><span>AVERAGE SCORE</span><h2 id="teacherAverage">0</h2><small>Across recorded games</small></article>
+          <article class="stat-card">
+            <span>REGISTERED PLAYERS</span>
+            <h2 id="teacherPlayers">0</h2>
+            <small>Local demo records</small>
+          </article>
+
+          <article class="stat-card">
+            <span>GAMES COMPLETED</span>
+            <h2 id="teacherGames">0</h2>
+            <small>Total attempts</small>
+          </article>
+
+          <article class="stat-card">
+            <span>AVERAGE SCORE</span>
+            <h2 id="teacherAverage">0</h2>
+            <small>Across recorded games</small>
+          </article>
         </div>
+
         <div class="content-card">
           <h3>Student Performance</h3>
           <div id="teacherSummary"></div>
         </div>
+
+        <div class="content-card" style="margin-top:20px">
+          <h3>Teacher Workspace</h3>
+          <p class="muted">
+            Manage quiz questions and monitor student learning activities.
+          </p>
+
+          <button class="small-primary" data-go="teacher">
+            OPEN TEACHER CONTROL CENTER →
+          </button>
+        </div>
+
       </div>
 
       <!-- DYNAMIC CONTENT -->
       <section id="dynamicPage" class="dynamic-page hidden"></section>
+
     </main>
   </section>
 

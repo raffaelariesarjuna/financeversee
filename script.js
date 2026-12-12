@@ -107,449 +107,12 @@ document.getElementById("loginForm").addEventListener("submit", event => {
         selectedRole === "student" ? "Student" : "Teacher";
 
     document.getElementById("welcomeName").textContent = currentUser;
-    document.getElementById("teacherWelcome").textContent = currentUser;
 
-    const isTeacher = selectedRole === "teacher";
-
-    document.getElementById("studentOverview")
-        .classList.toggle("hidden", isTeacher);
-
-    document.getElementById("teacherOverview")
-        .classList.toggle("hidden", !isTeacher);
-
-    document.querySelectorAll(".teacher-only").forEach(item => {
-        item.classList.toggle("hidden", !isTeacher);
-    });
-
+    document.getElementById("studentOverview").classList.remove("hidden");
     showPage("overview");
+    refreshDashboardStats();
 });
 
-// DASHBOARD NAVIGATION
-
-const pageContent = {
-    learning: {
-        title: "Learning Center",
-        description: "Explore economics learning materials for Grade X, XI, and XII.",
-        items: ["Grade X - Economic Foundations", "Grade XI - Economic Insights", "Grade XII - Economic Applications"]
-    },
-    quiz: {
-        title: "Quiz Arena",
-        description: "Challenge yourself and test your understanding of economics.",
-        items: ["Knowledge Challenge", "Daily Economics Quiz", "Final Learning Assessment"]
-    },
-    games: {
-        title: "Game Center",
-        description: "Learn economics through exciting educational games.",
-        items: ["Economic Match", "Market Master", "Budget Challenge"]
-    },
-    simulation: {
-        title: "Economic Simulation",
-        description: "Experience economic decisions through interactive scenarios.",
-        items: ["Personal Budget Simulation", "Simple Business Simulation", "Market Price Simulation"]
-    },
-    leaderboard: {
-        title: "Leaderboard",
-        description: "See how explorers progress through their learning journey.",
-        items: ["Your Ranking: Not available yet", "Class Ranking: Coming soon", "Achievement Ranking: Coming soon"]
-    },
-    classes: {
-        title: "My Classes",
-        description: "Manage your classes and monitor student participation.",
-        items: ["Create a Class", "View Class Members", "Manage Class Activities"]
-    },
-    materials: {
-        title: "Manage Materials",
-        description: "Organize learning materials for your students.",
-        items: ["Create Learning Material", "Edit Existing Material", "Publish Learning Material"]
-    },
-    reports: {
-        title: "Reports & Scores",
-        description: "Review learning performance and student assessment results.",
-        items: ["Student Scores", "Class Performance", "Learning Progress Reports"]
-    }
-};
-
-// ======================================
-// LEARNING CENTER DATA
-// ======================================
-
-const learningData = {
-  X: {
-    title: "Grade X - Economic Foundations",
-    description: "Mengenal dasar-dasar ilmu ekonomi.",
-    topics: [
-      {
-        title: "Pengantar Ilmu Ekonomi",
-        description: "Memahami pengertian, tujuan, dan ruang lingkup ilmu ekonomi.",
-        objective: "Siswa mampu menjelaskan pengertian ilmu ekonomi dan perannya dalam kehidupan.",
-        material: "Ilmu ekonomi merupakan ilmu yang mempelajari bagaimana manusia memenuhi kebutuhan yang tidak terbatas dengan sumber daya yang terbatas. Ilmu ekonomi membantu manusia menentukan pilihan dan menggunakan sumber daya secara bijak.",
-        example: "Ketika memiliki uang saku Rp20.000, seorang siswa harus menentukan apakah uang tersebut akan digunakan untuk membeli makanan, alat tulis, atau ditabung.",
-        summary: "Ilmu ekonomi membantu manusia membuat pilihan dalam menggunakan sumber daya yang terbatas."
-      },
-      {
-        title: "Kebutuhan dan Kelangkaan",
-        description: "Mengenali kebutuhan manusia dan masalah kelangkaan.",
-        objective: "Siswa mampu membedakan kebutuhan dan menjelaskan penyebab kelangkaan.",
-        material: "Kebutuhan adalah segala sesuatu yang diperlukan manusia untuk mempertahankan kehidupan dan mencapai kesejahteraan. Kelangkaan terjadi ketika alat pemuas kebutuhan terbatas dibandingkan kebutuhan manusia.",
-        example: "Air bersih menjadi langka ketika musim kemarau panjang sehingga masyarakat perlu menghemat penggunaannya.",
-        summary: "Kelangkaan mendorong manusia menentukan prioritas kebutuhan."
-      },
-      {
-        title: "Biaya Peluang",
-        description: "Memahami nilai pilihan terbaik yang dikorbankan.",
-        objective: "Siswa mampu mengidentifikasi biaya peluang dalam pengambilan keputusan.",
-        material: "Biaya peluang adalah nilai dari alternatif terbaik yang harus dikorbankan ketika seseorang memilih suatu tindakan.",
-        example: "Jika kamu memilih bekerja paruh waktu daripada mengikuti kursus, maka kesempatan memperoleh ilmu dari kursus menjadi biaya peluang.",
-        summary: "Setiap pilihan dapat memiliki biaya peluang."
-      },
-      {
-        title: "Kegiatan dan Pelaku Ekonomi",
-        description: "Mempelajari produksi, distribusi, konsumsi, dan pelaku ekonomi.",
-        objective: "Siswa mampu menjelaskan kegiatan ekonomi dan peran pelakunya.",
-        material: "Kegiatan ekonomi terdiri atas produksi, distribusi, dan konsumsi. Pelaku ekonomi meliputi rumah tangga konsumen, rumah tangga produsen, pemerintah, dan masyarakat luar negeri.",
-        example: "Petani menghasilkan beras, pedagang menyalurkan beras, dan keluarga membeli beras untuk dikonsumsi.",
-        summary: "Kegiatan ekonomi saling berkaitan dan melibatkan berbagai pelaku."
-      }
-    ]
-  },
-
-  XI: {
-    title: "Grade XI - Economic Insights",
-    description: "Memahami proses dan dinamika perekonomian.",
-    topics: [
-      {
-        title: "Pendapatan Nasional",
-        description: "Mengenal konsep dan pengukuran pendapatan nasional.",
-        objective: "Siswa mampu menjelaskan konsep dasar pendapatan nasional.",
-        material: "Pendapatan nasional merupakan ukuran aktivitas ekonomi suatu negara dalam periode tertentu. Konsep yang sering dipelajari antara lain PDB, PNB, dan pendapatan nasional.",
-        example: "Nilai barang dan jasa akhir yang diproduksi di dalam suatu negara selama satu tahun digunakan dalam penghitungan PDB.",
-        summary: "Pendapatan nasional digunakan untuk memahami kondisi perekonomian suatu negara."
-      },
-      {
-        title: "Pertumbuhan dan Pembangunan Ekonomi",
-        description: "Membedakan pertumbuhan ekonomi dan pembangunan ekonomi.",
-        objective: "Siswa mampu menjelaskan perbedaan pertumbuhan dan pembangunan ekonomi.",
-        material: "Pertumbuhan ekonomi berkaitan dengan peningkatan output suatu negara. Pembangunan ekonomi memiliki cakupan lebih luas karena memperhatikan perubahan struktur ekonomi dan kesejahteraan masyarakat.",
-        example: "Peningkatan produksi nasional menunjukkan pertumbuhan, sedangkan peningkatan akses pendidikan dan kesehatan merupakan bagian dari pembangunan.",
-        summary: "Pertumbuhan berfokus pada peningkatan output, sedangkan pembangunan mencakup kesejahteraan."
-      },
-      {
-        title: "Ketenagakerjaan",
-        description: "Mempelajari tenaga kerja, kesempatan kerja, dan pengangguran.",
-        objective: "Siswa mampu mengidentifikasi masalah ketenagakerjaan.",
-        material: "Ketenagakerjaan membahas penduduk usia kerja, angkatan kerja, kesempatan kerja, dan berbagai bentuk pengangguran.",
-        example: "Lulusan sekolah yang sedang mencari pekerjaan tetapi belum mendapatkannya termasuk pengangguran terbuka.",
-        summary: "Kualitas tenaga kerja dan ketersediaan pekerjaan memengaruhi kondisi ekonomi."
-      },
-      {
-        title: "Inflasi dan Kebijakan Ekonomi",
-        description: "Mengenali kenaikan harga umum dan kebijakan pengendaliannya.",
-        objective: "Siswa mampu menjelaskan inflasi dan dampaknya terhadap masyarakat.",
-        material: "Inflasi adalah kenaikan harga barang dan jasa secara umum dan terus-menerus. Pengendaliannya dapat melibatkan kebijakan moneter dan kebijakan fiskal.",
-        example: "Ketika harga berbagai kebutuhan pokok meningkat secara berkelanjutan, daya beli masyarakat dapat menurun.",
-                  summary: "Inflasi memengaruhi daya beli dan stabilitas perekonomian."
-      }
-    ]
-  },
-
-  XII: {
-    title: "Grade XII - Economic Applications",
-    description: "Menerapkan konsep ekonomi dalam kehidupan masyarakat.",
-    topics: [
-      {
-        title: "APBN dan APBD",
-        description: "Memahami anggaran pendapatan dan belanja pemerintah.",
-        objective: "Siswa mampu menjelaskan fungsi dan komponen anggaran pemerintah.",
-        material: "APBN merupakan rencana keuangan tahunan pemerintah pusat yang disetujui oleh DPR. APBD merupakan rencana keuangan tahunan pemerintah daerah yang dibahas dan disetujui bersama DPRD.",
-        example: "Pembangunan fasilitas pendidikan dan infrastruktur dapat dibiayai melalui anggaran pemerintah sesuai ketentuan.",
-        summary: "APBN dan APBD menjadi instrumen penting dalam pengelolaan keuangan publik."
-      },
-      {
-        title: "Perpajakan",
-        description: "Mengenal fungsi pajak dan perannya dalam pembangunan.",
-        objective: "Siswa mampu menjelaskan fungsi dan manfaat pajak.",
-        material: "Pajak merupakan kontribusi wajib kepada negara berdasarkan undang-undang. Pajak digunakan untuk membiayai berbagai kebutuhan publik dan pembangunan.",
-        example: "Penerimaan pajak dapat mendukung pembiayaan layanan pendidikan, kesehatan, dan infrastruktur.",
-        summary: "Pajak merupakan salah satu sumber penerimaan negara."
-      },
-      {
-        title: "Perdagangan Internasional",
-        description: "Memahami ekspor, impor, dan kerja sama ekonomi antarnegara.",
-        objective: "Siswa mampu menjelaskan manfaat dan tantangan perdagangan internasional.",
-        material: "Perdagangan internasional merupakan kegiatan pertukaran barang dan jasa antarnegara. Kegiatan ini meliputi ekspor dan impor.",
-        example: "Indonesia mengekspor produk tertentu ke negara lain dan mengimpor barang yang belum dapat dipenuhi dari produksi dalam negeri.",
-        summary: "Perdagangan internasional memungkinkan negara saling memenuhi kebutuhan."
-      },
-      {
-        title: "Lembaga Jasa Keuangan",
-        description: "Mengenali peran lembaga keuangan dalam perekonomian.",
-        objective: "Siswa mampu mengidentifikasi jenis dan fungsi lembaga jasa keuangan.",
-        material: "Lembaga jasa keuangan menyediakan layanan yang berkaitan dengan penghimpunan, pengelolaan, dan penyaluran dana. Contohnya bank dan lembaga keuangan nonbank.",
-        example: "Bank menyediakan layanan tabungan dan penyaluran kredit kepada masyarakat.",
-        summary: "Lembaga jasa keuangan mendukung aktivitas ekonomi masyarakat."
-      }
-    ]
-  }
-};
-
-// ======================================
-// LEARNING CENTER FUNCTIONS
-// ======================================
-
-function renderLearningCenter() {
-  const dynamicPage = document.getElementById("dynamicPage");
-
-  dynamicPage.innerHTML = `
-    <div class="learning-heading">
-      <p class="section-label">EXPLORE YOUR KNOWLEDGE</p>
-      <h2>Learning <span>Center.</span></h2>
-      <p class="muted">Choose your grade and discover economics.</p>
-    </div>
-
-    <div class="grade-selector">
-      ${["X", "XI", "XII"].map(grade => `
-        <button class="grade-select-card" data-grade="${grade}">
-          <span>GRADE</span>
-          <strong>${grade}</strong>
-          <small>Explore Learning →</small>
-        </button>
-      `).join("")}
-    </div>
-
-    <div id="learningContent">
-      <div class="learning-empty">
-        <div>✦</div>
-        <h3>Your Learning Universe Awaits</h3>
-        <p>Select your grade to explore learning materials.</p>
-      </div>
-    </div>
-  `;
-
-  dynamicPage.classList.remove("hidden");
-}
-
-function renderGradeTopics(grade) {
-  const data = learningData[grade];
-  const container = document.getElementById("learningContent");
-
-  container.innerHTML = `
-    <div class="learning-grade-heading">
-      <div>
-        <p class="section-label">YOUR SELECTED JOURNEY</p>
-        <h3>${data.title}</h3>
-        <p class="muted">${data.description}</p>
-      </div>
-      <button class="back-grade" data-action="back">← All Grades</button>
-    </div>
-
-    <div class="topic-grid">
-      ${data.topics.map((topic, index) => `
-        <article class="topic-card">
-          <div class="topic-number">0${index + 1}</div>
-          <p class="section-label">ECONOMICS MATERIAL</p>
-          <h3>${topic.title}</h3>
-          <p>${topic.description}</p>
-          <button class="small-primary"
-            data-action="topic"
-            data-grade="${grade}"
-            data-topic="${index}">
-            Open Material →
-          </button>
-        </article>
-      `).join("")}
-    </div>
-  `;
-}
-
-function renderTopicDetail(grade, index) {
-  const topic = learningData[grade].topics[index];
-  const container = document.getElementById("learningContent");
-
-  container.innerHTML = `
-    <button class="back-grade" data-action="grade" data-grade="${grade}">
-      ← Back to Materials
-    </button>
-
-    <article class="material-detail">
-      <p class="section-label">GRADE ${grade} · ECONOMICS</p>
-      <h2>${topic.title}</h2>
-      <p class="muted">${topic.description}</p>
-
-      <div class="material-section">
-        <h3>🎯 Learning Objectives</h3>
-        <p>${topic.objective}</p>
-      </div>
-
-      <div class="material-section">
-        <h3>📖 Learning Material</h3>
-        <p>${topic.material}</p>
-      </div>
-
-      <div class="material-section example-section">
-        <h3>💡 Real Life Example</h3>
-        <p>${topic.example}</p>
-      </div>
-
-      <div class="material-section summary-section">
-        <h3>✦ Key Takeaways</h3>
-        <p>${topic.summary}</p>
-      </div>
-
-      <p class="material-note">
-        Materi pengantar FINANCEVERSE. Referensi dan penyesuaian CP
-        Kurikulum Merdeka akan dilengkapi pada tahap pengembangan konten.
-      </p>
-
-      <button class="small-primary" data-action="grade" data-grade="${grade}">
-        Finish Reading →
-      </button>
-    </article>
-  `;
-}
-
-// LEARNING CENTER CLICK HANDLER
-
-document.getElementById("dynamicPage").addEventListener("click", event => {
-  const button = event.target.closest("button[data-action], button[data-grade]");
-
-  if (!button) return;
-
-  if (button.dataset.grade && !button.dataset.action) {
-    renderGradeTopics(button.dataset.grade);
-    return;
-  }
-
-  const action = button.dataset.action;
-
-  if (action === "back") {
-    renderLearningCenter();
-  }
-
-  if (action === "grade") {
-    renderGradeTopics(button.dataset.grade);
-  }
-
-  if (action === "topic") {
-    renderTopicDetail(
-      button.dataset.grade,
-      Number(button.dataset.topic)
-    );
-  }
-});
-
-function showPage(page) {
-    const studentOverview = document.getElementById("studentOverview");
-    const teacherOverview = document.getElementById("teacherOverview");
-    const dynamicPage = document.getElementById("dynamicPage");
-
-    studentOverview.classList.add("hidden");
-    teacherOverview.classList.add("hidden");
-    dynamicPage.classList.add("hidden");
-
-    document.querySelectorAll(".side-link").forEach(button => {
-        button.classList.remove("active");
-    });
-
-    const selectedButton = document.querySelector(
-        '.side-link[data-page="' + page + '"]'
-    );
-
-    if (selectedButton) {
-        selectedButton.classList.add("active");
-    }
-
-    if (page === "overview") {
-        document.getElementById("pageHeading").textContent = "Dashboard";
-
-        if (selectedRole === "student") {
-            studentOverview.classList.remove("hidden");
-        } else {
-            teacherOverview.classList.remove("hidden");
-        }
-
-        return;
-    }
-
-    if (page === "learning") {
-        document.getElementById("pageHeading").textContent = "Learning Center";
-        renderLearningCenter();
-        return;
-    }
-
-    if (page === "quiz") {
-        document.getElementById("pageHeading").textContent = "Quiz Arena";
-        renderQuizArena();
-        return;
-    }
-
-    if (page === "games") {
-        document.getElementById("pageHeading").textContent = "Game Center";
-        renderGameCenter();
-        return;
-    }
-
-    const content = pageContent[page];
-
-    if (!content) return;
-
-    document.getElementById("pageHeading").textContent = content.title;
-
-    dynamicPage.innerHTML = `
-        <div class="dynamic-card">
-            <p class="section-label">FINANCEVERSE EXPERIENCE</p>
-            <h3>${content.title}</h3>
-            <p>${content.description}</p>
-        </div>
-                ${content.items.map((item, index) => `
-            <div class="dynamic-card">
-                <h3>${index + 1}. ${item}</h3>
-                <p>This feature will be developed in the next stage.</p>
-            </div>
-        `).join("")}
-    `;
-
-    dynamicPage.classList.remove("hidden");
-}
-
-// SIDEBAR BUTTONS
-
-document.querySelectorAll(".side-link[data-page]").forEach(button => {
-    button.addEventListener("click", () => {
-        showPage(button.dataset.page);
-    });
-});
-
-// QUICK ACCESS BUTTONS
-
-document.querySelectorAll("[data-go]").forEach(button => {
-    button.addEventListener("click", () => {
-        showPage(button.dataset.go);
-    });
-});
-
-// LOG OUT
-
-document.getElementById("logoutButton").addEventListener("click", () => {
-    const confirmLogout = confirm("Are you sure you want to leave FINANCEVERSE?");
-
-    if (!confirmLogout) return;
-
-    dashboardScreen.classList.add("hidden");
-    loginScreen.classList.remove("hidden");
-
-    document.getElementById("loginForm").reset();
-
-    selectedRole = "student";
-
-    document.querySelectorAll(".role-button").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.role === "student"
-        );
-    });
-});
-
-console.log("FINANCEVERSE universe is ready!");
 
 // ======================================
 // FINANCEVERSE - QUIZ ARENA
@@ -654,7 +217,7 @@ let quizState = {
   questions: [],
   current: 0,
   score: 0,
-  xp: 0,
+      xp: 0,
   lives: 3,
   timeLeft: 20,
   timer: null,
@@ -749,7 +312,7 @@ function renderQuizQuestion() {
         <div class="quiz-status-card">
           <small>YOUR LIVES</small>
           <strong id="quizLives">${"♥ ".repeat(quizState.lives)}${"♡ ".repeat(3 - quizState.lives)}</strong>
-                  </div>
+        </div>
       </div>
 
       <div class="quiz-progress-info">
@@ -874,7 +437,7 @@ function answerQuiz(selectedAnswer) {
     feedback.innerHTML = `
       <div class="feedback-icon">✕</div>
       <strong>NOT QUITE! TRY AGAIN NEXT TIME.</strong>
-      <p>−1 Life</p>
+            <p>−1 Life</p>
       <small>${question.explanation}</small>
     `;
   }
@@ -998,13 +561,9 @@ function finishQuiz() {
       </button>
     </div>
   `;
-      // UPDATE DEMO XP DISPLAY
-  const xpDisplay = document.getElementById("xpValue");
 
-  if (xpDisplay) {
-    const currentXP = Number(xpDisplay.textContent) || 120;
-    xpDisplay.textContent = currentXP + quizState.xp;
-  }
+  // UPDATE DEMO XP DISPLAY
+  addRewards(quizState.xp, quizState.score);
 }
 
 // QUIZ BUTTON EVENTS
@@ -1043,6 +602,7 @@ document.getElementById("dynamicPage").addEventListener("click", event => {
     }
   }
 });
+
 
 // ======================================
 // FINANCEVERSE - GAME CENTER
@@ -1088,61 +648,32 @@ let matchState = {
 
 function renderGameCenter() {
   const dynamicPage = document.getElementById("dynamicPage");
-
   dynamicPage.innerHTML = `
     <div class="game-center-heading">
       <p class="section-label">ENTER YOUR PLAYGROUND</p>
       <h2>GAME <span>CENTER.</span></h2>
-      <p class="muted">Learn economics. Play smart. Earn rewards.</p>
+      <p class="muted">Play, make decisions, and earn rewards.</p>
     </div>
-
     <div class="game-center-grid">
-
-      <article class="game-menu-card economic-match-card">
-        <div class="game-menu-icon">🧩</div>
-        <span class="game-tag">AVAILABLE NOW</span>
-        <h3>Economic Match</h3>
-        <p>Match economic terms with their correct definitions.</p>
-        <div class="game-menu-info">
-          <span>6 Pairs</span>
-          <span>+5 XP / Pair</span>
-        </div>
-        <button class="game-play-button" id="openMatchGame">
-          PLAY GAME →
-        </button>
-      </article>
-
       <article class="game-menu-card">
-        <div class="game-menu-icon">📈</div>
-        <span class="game-tag coming-soon">COMING NEXT</span>
-        <h3>Market Master</h3>
-        <p>Explore demand, supply, and market decisions.</p>
-        <div class="game-menu-info">
-          <span>Market Strategy</span>
-          <span>Interactive</span>
-        </div>
-        <button class="game-play-button" id="openMarketGame">
-        PLAY GAME →
-        </button>
+        <div class="game-menu-icon">🧩</div><span class="game-tag">AVAILABLE NOW</span>
+                <h3>Economic Match</h3><p>Match economic concepts with their definitions.</p>
+        <div class="game-menu-info"><span>6 Pairs</span><span>Memory Game</span></div>
+        <button class="game-play-button" id="openMatchGame">PLAY GAME →</button>
       </article>
-
-      <article class="game-menu-card budget-challenge-card">
-        <div class="game-menu-icon">💰</div>
-        <span class="game-tag">AVAILABLE NOW</span>
-        <h3>Budget Challenge</h3>
-        <p>Manage your money, prioritize needs, and make smart financial choices.</p>
-        <div class="game-menu-info">
-          <span>Money Management</span>
-          <span>Interactive</span>
-        </div>
-        <button class="game-play-button" id="openBudgetGame">
-          PLAY GAME →
-        </button>
+      <article class="game-menu-card">
+        <div class="game-menu-icon">🏪</div><span class="game-tag">STRATEGY GAME</span>
+        <h3>Market Master: Become a Tycoon</h3><p>Run your own shop, set prices, manage stock, and react to market events.</p>
+        <div class="game-menu-info"><span>5 Business Days</span><span>Strategy</span></div>
+        <button class="game-play-button" id="openMarketGame">PLAY GAME →</button>
       </article>
-
-    </div>
-  `;
-
+      <article class="game-menu-card">
+        <div class="game-menu-icon">💸</div><span class="game-tag">SURVIVAL MODE</span>
+        <h3>Budget Challenge: Survive the Month</h3><p>Make choices across 30 days, handle surprise events, and protect your savings.</p>
+        <div class="game-menu-info"><span>30 Days</span><span>Decision Game</span></div>
+        <button class="game-play-button" id="openBudgetGame">PLAY GAME →</button>
+      </article>
+    </div>`;
   dynamicPage.classList.remove("hidden");
 }
 
@@ -1248,7 +779,7 @@ function renderMatchGame() {
       </div>
 
       <div id="matchResult"></div>
-          </div>
+    </div>
   `;
 
   updateMatchStats();
@@ -1346,8 +877,7 @@ function checkMatchPair() {
 
       matchState.selected = [];
       matchState.locked = false;
-
-      feedback.className = "match-feedback";
+              feedback.className = "match-feedback";
       feedback.textContent = "Keep exploring, Explorer!";
     }, 850);
   }
@@ -1375,12 +905,7 @@ function finishEconomicMatch() {
   matchState.finished = true;
 
   const dynamicPage = document.getElementById("dynamicPage");
-  const xpDisplay = document.getElementById("xpValue");
-
-  if (xpDisplay) {
-    const currentXP = Number(xpDisplay.textContent) || 120;
-    xpDisplay.textContent = currentXP + matchState.xp;
-  }
+  addRewards(matchState.xp, matchState.score);
 
   document.getElementById("matchResult").innerHTML = `
     <div class="match-result-card">
@@ -1443,665 +968,79 @@ document.getElementById("dynamicPage").addEventListener("click", event => {
   }
 });
 
-// ======================================
-// FINANCEVERSE - MARKET MASTER
-// ======================================
 
-const marketRounds = [
-  { product: "Fresh Orange Juice", baseDemand: 24, event: "Cuaca panas membuat banyak orang mencari minuman segar." },
-  { product: "School Lunch Box", baseDemand: 22, event: "Permintaan meningkat karena banyak siswa membutuhkan bekal." },
-  { product: "Chocolate Cookies", baseDemand: 25, event: "Produk sedang populer di kalangan pembeli." },
-  { product: "Reusable Bottle", baseDemand: 18, event: "Banyak pembeli mulai membandingkan harga." },
-  { product: "Healthy Snack", baseDemand: 23, event: "Kesadaran hidup sehat meningkatkan minat pembeli." }
+// ======================================
+// MARKET MASTER: BECOME A TYCOON
+// ======================================
+const marketScenarios = [
+ {name:"Es Teh Galaxy",cost:4,base:28,event:"☀️ Gelombang panas! Minuman dingin sedang dicari.",demand:1.25},
+ {name:"Roti Nebula",cost:5,base:24,event:"🎒 Tahun ajaran baru! Banyak siswa mencari sarapan praktis.",demand:1.15},
+ {name:"Cokelat Orbit",cost:6,base:26,event:"🍫 Tren cokelat viral! Minat pembeli naik.",demand:1.3},
+ {name:"Botol Eco-Star",cost:8,base:18,event:"🌱 Kampanye ramah lingkungan sedang ramai.",demand:1.2},
+ {name:"Snack Meteor",cost:5,base:25,event:"📉 Pesaing memberi diskon besar. Pembeli lebih sensitif harga.",demand:.85}
 ];
-
-const marketPrices = [8, 10, 12, 14, 16];
-const marketUnitCost = 6;
-const marketStock = 30;
-
-let marketState = {
-  round: 0,
-  cash: 0,
-  totalRevenue: 0,
-  totalCost: 0,
-  totalProfit: 0,
-  decisions: [],
-  finished: false,
-  selectedPrice: 10
-};
-
-// OPEN MARKET MASTER
-
-function renderMarketMaster() {
-  marketState = {
-    round: 0,
-    cash: 0,
-    totalRevenue: 0,
-    totalCost: 0,
-    totalProfit: 0,
-    decisions: [],
-    finished: false,
-    selectedPrice: 10
-  };
-
-  const dynamicPage = document.getElementById("dynamicPage");
-
-  dynamicPage.innerHTML = `
-    <div class="market-intro">
-      <div class="market-icon">📈</div>
-      <p class="section-label">BUSINESS STRATEGY SIMULATION</p>
-      <h2>MARKET <span>MASTER.</span></h2>
-      <p>Become a smart entrepreneur. Set your price, understand demand, and grow your profit.</p>
-
-      <div class="market-rules">
-        <div><strong>5</strong><small>Market Rounds</small></div>
-        <div><strong>30</strong><small>Stock / Round</small></div>
-        <div><strong>6</strong><small>Cost / Unit</small></div>
-              <div class="market-how">
-        <h3>HOW TO PLAY</h3>
-        <p>1. Choose a selling price for your product.</p>
-        <p>2. The market responds to your price decision.</p>
-        <p>3. Review the number of products sold and your profit.</p>
-        <p>4. Complete all five rounds and collect XP!</p>
-      </div>
-
-      <button class="game-play-button" id="startMarketGame">
-        START BUSINESS →
-      </button>
-    </div>
-  `;
-
-  dynamicPage.classList.remove("hidden");
-}
-
-// RENDER MARKET ROUND
-
-function renderMarketRound() {
-  const round = marketRounds[marketState.round];
-  const dynamicPage = document.getElementById("dynamicPage");
-
-  marketState.selectedPrice = 10;
-
-  dynamicPage.innerHTML = `
-    <div class="market-game">
-      <div class="market-top">
-        <button class="match-back-button" id="marketExit">← Exit Game</button>
-        <span class="section-label">MARKET MASTER · ROUND ${marketState.round + 1}/5</span>
-      </div>
-
-      <div class="market-stats">
-        <div><small>YOUR CASH</small><strong>${marketState.cash} coins</strong></div>
-        <div><small>TOTAL PROFIT</small><strong>${marketState.totalProfit} coins</strong></div>
-        <div><small>ROUND</small><strong>${marketState.round + 1}/5</strong></div>
-      </div>
-
-      <div class="market-product-card">
-        <p class="section-label">YOUR PRODUCT</p>
-        <div class="market-product-icon">📦</div>
-        <h2>${round.product}</h2>
-        <p>${round.event}</p>
-
-        <div class="market-product-info">
-          <div><small>STOCK AVAILABLE</small><strong>${marketStock} units</strong></div>
-          <div><small>COST PER UNIT</small><strong>${marketUnitCost} coins</strong></div>
-        </div>
-      </div>
-
-      <div class="market-price-card">
-        <p class="section-label">YOUR BUSINESS DECISION</p>
-        <h3>Set Your Selling Price</h3>
-        <p>Choose the price that you think customers will accept.</p>
-
-        <div class="market-price-options">
-          ${marketPrices.map(price => `
-            <button
-              class="market-price-option ${price === 10 ? "selected" : ""}"
-              data-market-price="${price}"
-            >
-              ${price}
-              <small>coins</small>
-            </button>
-          `).join("")}
-        </div>
-
-        <div class="market-price-preview">
-          <small>SELECTED SELLING PRICE</small>
-          <strong id="selectedMarketPrice">10 coins</strong>
-          <small>Estimated profit per unit: <span id="unitProfitPreview">4 coins</span></small>
-        </div>
-
-        <button class="game-play-button" id="confirmMarketPrice">
-          CONFIRM PRICE →
-        </button>
-      </div>
-    </div>
-  `;
-
-  dynamicPage.classList.remove("hidden");
-}
-
-// SELECT PRICE
-
-function selectMarketPrice(price) {
-  marketState.selectedPrice = price;
-
-  document.querySelectorAll(".market-price-option").forEach(button => {
-    button.classList.toggle(
-      "selected",
-      Number(button.dataset.marketPrice) === price
-    );
-  });
-
-  document.getElementById("selectedMarketPrice").textContent =
-    price + " coins";
-
-  document.getElementById("unitProfitPreview").textContent =
-    (price - marketUnitCost) + " coins";
-}
-
-// CALCULATE MARKET RESPONSE
-
-function calculateMarketResult() {
-  const round = marketRounds[marketState.round];
-  const price = marketState.selectedPrice;
-
-  // Higher prices generally reduce demand.
-  const marketVariation = Math.floor(Math.random() * 5) - 2;
-
-  const demand = Math.max(
-    3,
-    Math.min(
-      30,
-      round.baseDemand - ((price - 10) * 3) + marketVariation
-    )
-  );
-
-  const sold = Math.min(demand, marketStock);
-  const revenue = sold * price;
-  const cost = sold * marketUnitCost;
-  const profit = revenue - cost;
-
-  marketState.cash += revenue;
-  marketState.totalRevenue += revenue;
-  marketState.totalCost += cost;
-  marketState.totalProfit += profit;
-
-  marketState.decisions.push({
-    product: round.product,
-    price,
-    demand,
-    sold,
-    revenue,
-    cost,
-    profit
-  });
-
-  renderMarketResult({
-    price,
-    demand,
-    sold,
-    revenue,
-    cost,
-    profit
-  });
-}
-
-// SHOW ROUND RESULT
-
-function renderMarketResult(result) {
-  const dynamicPage = document.getElementById("dynamicPage");
-
-  const profitClass = result.profit >= 0
-    ? "market-profit-positive"
-    : "market-profit-negative";
-
-  dynamicPage.innerHTML = `
-    <div class="market-result-round">
-      <p class="section-label">MARKET RESPONSE · ROUND ${marketState.round + 1}</p>
-      <h2>Here's Your <span>Market Result.</span></h2>
-
-      <div class="market-result-highlight">
-        <small>YOUR PROFIT</small>
-        <strong class="${profitClass}">${result.profit} coins</strong>
-        <p>${result.profit >= 0 ? "Your business made a profit!" : "Your business experienced a loss."}</p>
-      </div>
-
-      <div class="market-result-grid">
-        <div><small>Selling Price</small><strong>${result.price}</strong></div>
-        <div><small>Market Demand</small><strong>${result.demand}</strong></div>
-        <div><small>Products Sold</small><strong>${result.sold}</strong></div>
-        <div><small>Revenue</small><strong>${result.revenue}</strong></div>
-        <div><small>Total Cost</small><strong>${result.cost}</strong></div>
-        <div><small>Profit</small><strong>${result.profit}</strong></div>
-      </div>
-
-      <div class="market-learning-note">
-        <h3>💡 ECONOMICS INSIGHT</h3>
-        <p>
-          ${result.price > 10
-            ? "A higher selling price generally reduces the quantity demanded. You may earn more per unit, but fewer customers may buy your product."
-            : result.price < 10
-              ? "A lower selling price can encourage more customers to buy. However, your profit per unit becomes smaller."
-              : "At this price, compare your revenue and costs. A good business decision considers both demand and profit per unit."}
-        </p>
-      </div>
-
-      <button class="game-play-button" id="nextMarketRound">
-        ${marketState.round === 4 ? "VIEW FINAL REPORT →" : "NEXT MARKET ROUND →"}
-      </button>
-    </div>
-  `;
-
-  dynamicPage.classList.remove("hidden");
-}
-
-// NEXT ROUND
-
-function nextMarketRound() {
-  marketState.round++;
-
-  if (marketState.round >= marketRounds.length) {
-    finishMarketMaster();
-  } else {
-    renderMarketRound();
-  }
-}
-
-// FINAL REPORT
-
-function finishMarketMaster() {
-  marketState.finished = true;
-
-  const earnedXP = Math.max(
-    10,
-    10 + Math.floor(marketState.totalProfit / 20)
-  );
-
-  const averageProfit = Math.round(
-    marketState.totalProfit / marketRounds.length
-  );
-
-  const dynamicPage = document.getElementById("dynamicPage");
-
-  dynamicPage.innerHTML = `
-    <div class="market-final-result">
-      <div class="market-icon">🏆</div>
-      <p class="section-label">BUSINESS SIMULATION COMPLETED</p>
-      <h2>MARKET <span>MASTER!</span></h2>
-      <p>You have completed all five market rounds.</p>
-
-      <div class="market-final-profit">
-        <small>TOTAL BUSINESS PROFIT</small>
-        <strong>${marketState.totalProfit} coins</strong>
-      </div>
-
-      <div class="market-final-stats">
-        <div><strong>${marketState.totalRevenue}</strong><small>Total Revenue</small></div>
-        <div><strong>${marketState.totalCost}</strong><small>Total Cost</small></div>
-        <div><strong>${earnedXP}</strong><small>XP Earned</small></div>
-      </div>
-
-      <h3>YOUR BUSINESS REPORT</h3>
-
-      <div class="market-report-list">
-        ${marketState.decisions.map((item, index) => `
-          <div class="market-report-row">
-                      <span>${index + 1}. ${item.product}</span>
-            <strong>${item.profit} coins</strong>
-          </div>
-        `).join("")}
-      </div>
-
-      <div class="market-learning-note">
-        <h3>✦ WHAT DID YOU LEARN?</h3>
-        <p>
-          Selling price influences demand. Revenue is calculated by multiplying
-          the selling price by the number of products sold. Profit is revenue
-          minus total production cost.
-        </p>
-      </div>
-
-      <button class="game-play-button" id="playMarketAgain">
-        PLAY AGAIN ↻
-      </button>
-
-      <button class="match-back-button" id="marketBackToCenter">
-        BACK TO GAME CENTER
-      </button>
-    </div>
-  `;
-
-  const xpDisplay = document.getElementById("xpValue");
-
-  if (xpDisplay) {
-    const currentXP = Number(xpDisplay.textContent) || 120;
-    xpDisplay.textContent = currentXP + earnedXP;
-  }
-}
-
-// MARKET MASTER EVENTS
-
-document.getElementById("dynamicPage").addEventListener("click", event => {
-  const target = event.target;
-
-  if (target.closest("#openMarketGame")) {
-    renderMarketMaster();
-  }
-
-  if (target.closest("#startMarketGame")) {
-    marketState.round = 0;
-    renderMarketRound();
-  }
-
-  const priceButton = target.closest("[data-market-price]");
-
-  if (priceButton) {
-    selectMarketPrice(Number(priceButton.dataset.marketPrice));
-  }
-
-  if (target.closest("#confirmMarketPrice")) {
-    calculateMarketResult();
-  }
-
-  if (target.closest("#nextMarketRound")) {
-    nextMarketRound();
-  }
-
-  if (target.closest("#playMarketAgain")) {
-    renderMarketMaster();
-  }
-
-  if (target.closest("#marketBackToCenter")) {
-    renderGameCenter();
-  }
-
-  if (target.closest("#marketExit")) {
-    if (confirm("Exit Market Master? Your current progress will be lost.")) {
-      renderGameCenter();
-    }
-  }
-});
-
-
-
+let marketState={day:0,cash:120,stock:0,price:10,marketing:0,profit:0,revenue:0,history:[],finished:false};
+function renderMarketMaster(){marketState={day:0,cash:120,stock:0,price:10,marketing:0,profit:0,revenue:0,history:[],finished:false};showMarketIntro();}
+function showMarketIntro(){document.getElementById("pageHeading").textContent="Market Master";document.getElementById("dynamicPage").innerHTML=`<div class="market-intro"><div class="market-icon">🏪</div><p class="section-label">BUILD YOUR BUSINESS EMPIRE</p><h2>MARKET <span>MASTER</span></h2><p>Kamu mendapat modal 120 Coins. Kelola toko selama lima hari bisnis. Beli stok, tentukan harga, dan pilih promosi. Keputusanmu menentukan apakah bisnismu berkembang atau merugi.</p><div class="market-rules"><div><strong>120</strong><small>Starting Capital</small></div><div><strong>5</strong><small>Business Days</small></div><div><strong>🏆</strong><small>Tycoon Goal</small></div></div><div class="market-how"><h3>HOW TO PLAY</h3><p>1. Beli stok sebelum toko dibuka.<br>2. Tentukan harga jual dan anggaran promosi.<br>3. Baca berita pasar setiap hari.<br>4. Evaluasi hasil penjualan dan jaga modal tetap positif.</p></div><button class="game-play-button" id="startMarket">OPEN MY STORE →</button><button class="match-back-button" id="marketBack">← GAME CENTER</button></div>`;document.getElementById("dynamicPage").classList.remove("hidden");}
+function renderMarketDay(){const s=marketScenarios[marketState.day];marketState.price=s.cost+3;const maxStock=Math.max(0,Math.floor(marketState.cash/s.cost));document.getElementById("pageHeading").textContent="Market Master";document.getElementById("dynamicPage").innerHTML=`<div class="market-game"><div class="market-top"><button class="match-back-button" id="marketBack">← Exit Game</button><span class="section-label">BUSINESS DAY ${marketState.day+1}/5</span></div><div class="market-stats"><div><small>YOUR CASH</small><strong>${marketState.cash} Coins</strong></div><div><small>STOCK</small><strong>${marketState.stock} units</strong></div><div><small>NET PROFIT</small><strong>${marketState.profit} Coins</strong></div></div><div class="market-product-card"><p class="section-label">TODAY'S PRODUCT</p><div class="market-product-icon">📦</div><h2>${s.name}</h2><p>Modal per unit: <b>${s.cost} Coins</b> · Estimated base demand: ${s.base} units</p></div><div class="market-price-card"><h3>📰 Market News</h3><p>${s.event}</p><h3>1. Buy Your Stock</h3><p>Choose how many units to prepare. More stock means more potential sales, but unsold stock ties up your money.</p><input id="marketStock" type="range" min="0" max="${maxStock}" value="${Math.min(maxStock,Math.max(0,Math.floor(40/s.cost)))}"><div class="market-price-preview"><small>Stock to buy</small><strong id="marketStockValue">${Math.min(maxStock,Math.max(0,Math.floor(40/s.cost)))}</strong><span>Cost: <b id="marketStockCost">${Math.min(maxStock,Math.max(0,Math.floor(40/s.cost)))*s.cost}</b> Coins</span></div><h3>2. Set Your Selling Price</h3><div class="market-price-options">${[s.cost+1,s.cost+2,s.cost+3,s.cost+4,s.cost+6].map(p=>`<button class="market-price-option ${p===s.cost+3?'selected':''}" data-price="${p}">${p}<small>Coins</small></button>`).join("")}</div><div class="market-price-preview"><small>Selected selling price</small><strong id="marketPriceValue">${s.cost+3} Coins</strong><span>Margin per sold unit: ${3} Coins</span></div><h3>3. Marketing Campaign</h3><div class="market-price-options">${[0,5,10,15].map(v=>`<button class="market-price-option ${v===0?'selected':''}" data-marketing="${v}">${v}<small>Coins</small></button>`).join("")}</div><p class="muted">Promosi menambah peluang pembeli datang, tetapi biayanya mengurangi kas.</p><button class="game-play-button" id="runMarketDay">OPEN STORE & SEE RESULTS →</button></div></div>`;document.getElementById("dynamicPage").classList.remove("hidden");}
+function runMarketDay(){const s=marketScenarios[marketState.day];const stock=Number(document.getElementById("marketStock").value);const totalCost=stock*s.cost+marketState.marketing;if(totalCost>marketState.cash){alert("Modal tidak cukup. Kurangi stok atau promosi.");return;}const price=marketState.price;const demand=Math.max(0,Math.round(s.base*s.demand-(price-(s.cost+2))*2+marketState.marketing/3+(Math.random()*6-3)));const sold=Math.min(stock,demand);const revenue=sold*price;const cost=stock*s.cost;const profit=revenue-cost-marketState.marketing;const leftover=stock-sold;marketState.cash+=profit;marketState.profit+=profit;marketState.revenue+=revenue;marketState.stock=leftover;marketState.history.push({name:s.name,stock,sold,leftover,price,revenue,profit,marketing:marketState.marketing});renderMarketDayResult({demand,sold,leftover,revenue,profit});}
+function renderMarketDayResult(r){const h=marketState.history.at(-1);document.getElementById("dynamicPage").innerHTML=`<div class="market-result-round"><div class="market-icon">${r.profit>=0?'📈':'📉'}</div><p class="section-label">DAY ${marketState.day+1} REPORT</p><h2>${r.profit>=0?'BUSINESS IS GROWING':'A TOUGH BUSINESS DAY'}</h2><div class="market-result-highlight"><small>DAY PROFIT</small><strong class="${r.profit>=0?'market-profit-positive':'market-profit-negative'}">${r.profit>=0?'+':''}${r.profit} Coins</strong><p>${r.sold} units sold out of ${h.stock} stocked units.</p></div><div class="market-result-grid"><div><small>Market demand</small><strong>${r.demand}</strong></div><div><small>Units sold</small><strong>${r.sold}</strong></div><div><small>Unsold stock</small><strong>${r.leftover}</strong></div><div><small>Revenue</small><strong>${r.revenue}</strong></div><div><small>Cash balance</small><strong>${marketState.cash}</strong></div><div><small>Marketing cost</small><strong>${h.marketing}</strong></div></div><div class="market-learning-note"><h3>BUSINESS INSIGHT</h3><p>${h.price>marketScenarios[marketState.day].cost+4?'Harga tinggi dapat menekan jumlah permintaan. ': 'Harga yang sesuai membantu menjaga daya saing. '}${r.leftover>0?'Stok tersisa berarti sebagian modal masih tertahan dalam persediaan. ':'Persediaan terjual habis.'} Perhatikan hubungan harga, permintaan, biaya, dan keuntungan.</p></div><button class="game-play-button" id="nextMarketDay">${marketState.day===4?'VIEW TYCOON REPORT':'NEXT BUSINESS DAY →'}</button></div>`;}
+function finishMarket(){marketState.finished=true;const xp=Math.max(10,Math.round(marketState.profit/5)+10);const score=Math.max(0,Math.min(100,Math.round((marketState.cash/200)*100)));addRewards(xp,score);document.getElementById("dynamicPage").innerHTML=`<div class="market-final-result"><div class="market-icon">🏆</div><p class="section-label">TYCOON REPORT</p><h2>YOUR BUSINESS <span>JOURNEY</span></h2><div class="market-final-profit"><small>FINAL CASH BALANCE</small><strong>${marketState.cash} Coins</strong></div><div class="market-final-stats"><div><strong>${marketState.profit}</strong><small>Net Profit</small></div><div><strong>${marketState.revenue}</strong><small>Total Revenue</small></div><div><strong>+${xp}</strong><small>XP Earned</small></div></div><div class="market-report-list">${marketState.history.map((h,i)=>`<div class="market-report-row"><span>Day ${i+1} · ${h.name}</span><strong>${h.profit>=0?'+':''}${h.profit} Coins</strong></div>`).join("")}</div><div class="market-learning-note"><h3>TYCOON LESSON</h3><p>Keuntungan dipengaruhi oleh harga jual, jumlah barang terjual, biaya persediaan, dan biaya promosi. Bisnis yang baik tidak hanya mengejar penjualan, tetapi juga menjaga arus kas dan mengelola risiko.</p></div><button class="game-play-button" id="replayMarket">PLAY AGAIN ↻</button><button class="match-back-button" id="marketBack">GAME CENTER</button></div>`;}
 
 // ======================================
-// FINANCEVERSE - BUDGET CHALLENGE
+// BUDGET CHALLENGE: SURVIVE THE MONTH
 // ======================================
-
-const budgetInitialCategories = [
-  { name: "Kebutuhan", icon: "🍚", amount: 40, minimum: 35, description: "Makanan dan kebutuhan sehari-hari" },
-  { name: "Transportasi", icon: "🚌", amount: 20, minimum: 15, description: "Biaya perjalanan" },
-  { name: "Pendidikan", icon: "📚", amount: 15, minimum: 10, description: "Buku dan perlengkapan belajar" },
-  { name: "Tabungan", icon: "🐷", amount: 15, minimum: 10, description: "Simpanan untuk masa depan" },
-  { name: "Hiburan", icon: "🎮", amount: 10, minimum: 0, description: "Kebutuhan rekreasi" }
+const budgetEvents=[
+ {title:"Day 3 · Unexpected Repair",text:"Sepeda yang kamu gunakan untuk sekolah rusak. Kamu perlu memilih tindakan.",choices:[{label:"Perbaiki sekarang",cost:18,need:8,save:-4,desc:"Transportasi kembali aman, tetapi tabungan berkurang."},{label:"Pinjam sepeda teman",cost:3,need:3,save:0,desc:"Lebih hemat, tetapi kamu harus mengatur waktu."},{label:"Abaikan dulu",cost:0,need:-8,save:0,desc:"Tidak mengeluarkan uang, tetapi aktivitas terganggu."}]},
+ {title:"Day 8 · Flash Sale",text:"Ada diskon besar untuk barang yang sebenarnya tidak kamu rencanakan.",choices:[{label:"Beli karena diskon",cost:20,need:0,save:-8,desc:"Kamu mendapat barang, tetapi anggaran hiburan terpakai."},{label:"Lewatkan promo",cost:0,need:5,save:5,desc:"Kamu menjaga uang untuk prioritas lain."}]},
+ {title:"Day 13 · Group Assignment",text:"Kelompokmu perlu membeli bahan untuk tugas sekolah.",choices:[{label:"Patungan bahan berkualitas",cost:15,need:10,save:-2,desc:"Hasil tugas lebih baik dan kebutuhan belajar terpenuhi."},{label:"Gunakan bahan sederhana",cost:7,need:6,save:0,desc:"Cukup untuk menyelesaikan tugas dengan hemat."}]},
+ {title:"Day 19 · Friend's Birthday",text:"Teman dekat mengundangmu ke acara ulang tahun.",choices:[{label:"Beli hadiah spesial",cost:18,need:0,save:-5,desc:"Menyenangkan teman, tetapi pengeluaran meningkat."},{label:"Buat hadiah sendiri",cost:6,need:0,save:3,desc:"Lebih hemat dan tetap bermakna."},{label:"Tidak ikut acara",cost:0,need:0,save:0,desc:"Tidak ada biaya, tetapi melewatkan momen sosial."}]},
+ {title:"Day 25 · Health Check",text:"Kamu merasa kurang fit dan perlu memilih cara menjaga kondisi.",choices:[{label:"Istirahat dan makan bergizi",cost:14,need:10,save:-2,desc:"Kesehatan dan kebutuhan utama terjaga."},{label:"Tetap beraktivitas seperti biasa",cost:0,need:-8,save:0,desc:"Hemat uang, tetapi kondisi bisa memburuk."}]}
 ];
+let budgetState={day:1,cash:100,needs:45,savings:25,fun:20,score:0,history:[],eventIndex:0};
+function renderBudgetGame(){budgetState={day:1,cash:100,needs:45,savings:25,fun:20,score:0,history:[],eventIndex:0};showBudgetIntro();}
+function showBudgetIntro(){document.getElementById("pageHeading").textContent="Budget Challenge";document.getElementById("dynamicPage").innerHTML=`<div class="budget-intro"><div class="budget-intro-icon">💸</div><p class="section-label">30-DAY SURVIVAL MODE</p><h2>SURVIVE THE <span>MONTH</span></h2><div class="budget-income">100 Coins</div><p>Kamu harus bertahan selama 30 hari dengan uang 100 Coins. Atur kebutuhan, tabungan, dan hiburan. Hadapi kejadian tak terduga dan pilih keputusan terbaik.</p><div class="market-rules"><div><strong>30</strong><small>Days</small></div><div><strong>5</strong><small>Random Events</small></div><div><strong>💰</strong><small>Keep Savings</small></div></div><button class="game-play-button" id="startBudget">START MY MONTH →</button><button class="match-back-button" id="budgetBack">← GAME CENTER</button></div>`;document.getElementById("dynamicPage").classList.remove("hidden");}
+function renderBudgetDay(){document.getElementById("pageHeading").textContent="Budget Challenge";const e=budgetEvents.find(x=>x.day===budgetState.day);const isEvent=[3,8,13,19,25].includes(budgetState.day);const eventIndex=[3,8,13,19,25].indexOf(budgetState.day);const event=isEvent?budgetEvents[eventIndex]:null;document.getElementById("dynamicPage").innerHTML=`<div class="budget-container"><div class="budget-header"><span class="budget-label">MONTHLY SURVIVAL</span><h2>DAY ${budgetState.day} <span>/ 30</span></h2><p>Every choice changes your financial condition.</p></div><div class="market-stats"><div><small>AVAILABLE CASH</small><strong>${budgetState.cash} Coins</strong></div><div><small>SAVINGS</small><strong>${budgetState.savings} Coins</strong></div><div><small>WELL-BEING</small><strong>${budgetState.needs}/100</strong></div></div><div class="budget-progress"><div style="width:${budgetState.day/30*100}%"></div></div>${event?`<div class="market-price-card"><p class="section-label">SPECIAL EVENT</p><h3>${event.title}</h3><p>${event.text}</p>${event.choices.map((c,i)=>`<button class="market-price-option" style="width:100%;margin:7px 0;text-align:left;padding:12px" data-budget-choice="${i}">${c.label}<small>${c.cost} Coins · ${c.desc}</small></button>`).join("")}</div>`:`<div class="market-price-card"><p class="section-label">DAILY EXPENSE</p><h3>Plan today's spending</h3><p>Choose how to use your daily allowance. Keep enough cash for upcoming events.</p><div class="budget-summary"><div><span>Daily allowance</span><strong>5 Coins</strong></div><div><span>Current cash</span><strong>${budgetState.cash} Coins</strong></div></div><button class="game-play-button" id="budgetCareful">🍚 Essentials only · Spend 3</button><button class="game-play-button" id="budgetBalanced">⚖️ Balanced day · Spend 5</button><button class="game-play-button" id="budgetTreat">🎮 Treat yourself · Spend 8</button></div>`}<div class="budget-warning">Days completed: ${budgetState.day-1}/30 · Keep your cash above zero and protect your savings.</div></div>`;document.getElementById("dynamicPage").classList.remove("hidden");}
+function applyBudgetChoice(choice){const day=budgetState.day;const idx=[3,8,13,19,25].indexOf(day);const c=budgetEvents[idx].choices[choice];if(!c)return;if(budgetState.cash<c.cost){alert("Cash tidak cukup. Pilih keputusan lain.");return;}budgetState.cash-=c.cost;budgetState.needs=Math.max(0,Math.min(100,budgetState.needs+c.need));budgetState.savings=Math.max(0,budgetState.savings+c.save);budgetState.history.push({day,choice:c.label,cost:c.cost});budgetState.day++;if(budgetState.day>30)finishBudget();else renderBudgetDay();}
+function budgetDaily(type){const options={careful:{cost:3,need:1,fun:-1},balanced:{cost:5,need:3,fun:1},treat:{cost:8,need:-1,fun:5}};const o=options[type];if(budgetState.cash<o.cost){alert("Uangmu tidak cukup untuk pilihan ini.");return;}budgetState.cash-=o.cost;budgetState.needs=Math.max(0,Math.min(100,budgetState.needs+o.need));budgetState.fun=Math.max(0,Math.min(100,budgetState.fun+o.fun));budgetState.day++;if(budgetState.day>30)finishBudget();else renderBudgetDay();}
+function finishBudget(){const score=Math.max(0,Math.min(100,Math.round(budgetState.cash*.45+budgetState.savings*.5+budgetState.needs*.35+budgetState.fun*.1)));const xp=Math.max(10,Math.round(score/4));addRewards(xp,score);document.getElementById("dynamicPage").innerHTML=`<div class="budget-result"><div class="budget-result-icon">🏆</div><span class="budget-label">30 DAYS COMPLETED</span><h2>MONTHLY SURVIVAL REPORT</h2><div class="budget-score">${score}<small>/100</small></div><h3>${score>=80?'Financial Survivor!':score>=60?'Good Planner!':'Keep Practicing!'}</h3><p>Kamu berhasil menyelesaikan 30 hari. Pelajari bagaimana keputusan kecil memengaruhi kondisi keuangan.</p><div class="budget-result-details"><div><span>Remaining Cash</span><strong>${budgetState.cash} Coins</strong></div><div><span>Final Savings</span><strong>${budgetState.savings} Coins</strong></div><div><span>Well-being</span><strong>${budgetState.needs}/100</strong></div><div><span>XP Earned</span><strong>+${xp} XP</strong></div></div><div class="market-report-list">${budgetState.history.map(h=>`<div class="market-report-row"><span>Day ${h.day} · ${h.choice}</span><strong>-${h.cost}</strong></div>`).join("")}</div><button class="game-play-button" id="replayBudget">PLAY AGAIN ↻</button><button class="match-back-button" id="budgetBack">GAME CENTER</button></div>`;}
 
-let budgetState = {
-  income: 100,
-  categories: [],
-  finished: false
-};
+// ======================================
+// ECONOMIC SIMULATION
+// ======================================
+function renderSimulation(){document.getElementById("pageHeading").textContent="Simulation";document.getElementById("dynamicPage").innerHTML=`<div class="game-center-heading"><p class="section-label">MAKE YOUR DECISIONS</p><h2>ECONOMIC <span>SIMULATION.</span></h2><p class="muted">Experiment with economic choices and see their effects.</p></div><div class="market-price-card"><p class="section-label">SIMULATION 01 · MARKET LAB</p><h3>Supply & Demand Simulator</h3><p>Atur harga dan lihat bagaimana perubahan harga memengaruhi jumlah permintaan dan penawaran.</p><label>Market price: <strong id="simPriceValue">10</strong> Coins</label><input id="simPrice" type="range" min="2" max="20" value="10" style="width:100%"><div class="market-result-grid"><div><small>DEMAND</small><strong id="simDemand">50</strong></div><div><small>SUPPLY</small><strong id="simSupply">50</strong></div><div><small>MARKET STATUS</small><strong id="simStatus">Balanced</strong></div></div><div class="market-learning-note"><h3>WHAT HAPPENS?</h3><p id="simExplanation">At this price, planned demand and supply are balanced.</p></div><button class="match-back-button" id="resetSimulation">RESET SIMULATION</button></div><div class="market-price-card"><p class="section-label">SIMULATION 02 · PERSONAL FINANCE</p><h3>Opportunity Cost Decision</h3><p>Kamu memiliki 50 Coins. Pilih satu keputusan dan lihat alternatif yang harus dikorbankan.</p><div class="market-price-options" style="grid-template-columns:1fr 1fr"><button class="market-price-option" data-opportunity="book">📚 Buy a Book<small>Knowledge +30</small></button><button class="market-price-option" data-opportunity="concert">🎵 Concert Ticket<small>Enjoyment +30</small></button></div><p id="opportunityResult" class="muted">Choose one option to reveal your opportunity cost.</p></div>`;document.getElementById("dynamicPage").classList.remove("hidden");updateSimulation();}
+function updateSimulation(){const p=Number(document.getElementById("simPrice")?.value||10);const d=Math.max(5,100-p*5);const s=Math.min(95,p*5);const status=Math.abs(d-s)<=10?"Balanced":d>s?"Shortage":"Surplus";const el=id=>document.getElementById(id);if(el("simPriceValue"))el("simPriceValue").textContent=p;if(el("simDemand"))el("simDemand").textContent=d;if(el("simSupply"))el("simSupply").textContent=s;if(el("simStatus"))el("simStatus").textContent=status;if(el("simExplanation"))el("simExplanation").textContent=status==="Balanced"?"Demand and supply are close. The market is near equilibrium.":status==="Shortage"?"At a lower price, buyers want more than sellers provide. This creates a shortage.":"At a higher price, sellers offer more than buyers want. This creates a surplus.";}
 
-function renderBudgetGame() {
-  budgetState = {
-    income: 100,
-    categories: budgetInitialCategories.map(item => ({ ...item })),
-    finished: false
-  };
+// ======================================
+// LEADERBOARD & PLAYER PROGRESS
+// ======================================
+function getPlayerRecords(){try{return JSON.parse(localStorage.getItem("financeversePlayers")||"[]");}catch(e){return [];}}
+function savePlayerRecord(){const records=getPlayerRecords();const name=currentUser||"Explorer";const old=records.find(r=>r.name.toLowerCase()===name.toLowerCase());const xp=Number(document.getElementById("xpValue")?.textContent||120);const score=Number(document.getElementById("totalScoreValue")?.textContent||0);if(old){old.xp=Math.max(old.xp,xp);old.score=Math.max(old.score,score);}else records.push({name,xp,score});localStorage.setItem("financeversePlayers",JSON.stringify(records));}
+function addRewards(xp,score){const xpEl=document.getElementById("xpValue");const scoreEl=document.getElementById("totalScoreValue");if(xpEl)xpEl.textContent=(Number(xpEl.textContent)||0)+xp;if(scoreEl)scoreEl.textContent=(Number(scoreEl.textContent)||0)+score;refreshDashboardStats();savePlayerRecord();}
+function refreshDashboardStats(){const xp=Number(document.getElementById("xpValue")?.textContent||120);const level=Math.floor(xp/100)+1;const progress=xp%100;const levelEl=document.getElementById("levelValue");if(levelEl)levelEl.textContent=String(level).padStart(2,"0");const bar=document.getElementById("levelProgressBar");const pct=document.getElementById("levelProgressPercent");const txt=document.getElementById("levelProgressText");if(bar)bar.style.width=progress+"%";if(pct)pct.textContent=progress+"%";if(txt)txt.textContent="Level "+level+" Progress";}
+function renderLeaderboard(){document.getElementById("pageHeading").textContent="Leaderboard";savePlayerRecord();const records=getPlayerRecords().sort((a,b)=>b.score-a.score||b.xp-a.xp);const mine=records.findIndex(r=>r.name.toLowerCase()===(currentUser||"Explorer").toLowerCase());document.getElementById("dynamicPage").innerHTML=`<div class="game-center-heading"><p class="section-label">TOP EXPLORERS</p><h2>LEADER<span>BOARD.</span></h2><p class="muted">Ranking is stored in this browser for the current demo.</p></div><div class="market-price-card"><div class="market-report-list">${records.length?records.map((r,i)=>`<div class="market-report-row"><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)} ${r.name}${r.name===currentUser?' (You)':''}</span><strong>${r.score} pts · ${r.xp} XP</strong></div>`).join(""):'<p class="muted">No explorers yet. Complete a quiz or game to appear here.</p>'}</div><div class="market-learning-note"><h3>YOUR RANK</h3><p>${mine>=0?'You are currently ranked #'+(mine+1)+'. Keep earning points to climb higher!':'Complete an activity to join the leaderboard.'}</p></div></div>`;document.getElementById("dynamicPage").classList.remove("hidden");}
 
-  showBudgetIntro();
-}
+// ======================================
+// NAVIGATION & GLOBAL EVENTS
+// ======================================
+function showPage(page){const overview=document.getElementById("studentOverview");const dynamic=document.getElementById("dynamicPage");overview.classList.add("hidden");dynamic.classList.add("hidden");document.querySelectorAll(".side-link[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="overview"){document.getElementById("pageHeading").textContent="Dashboard";overview.classList.remove("hidden");refreshDashboardStats();return;}if(page==="quiz"){document.getElementById("pageHeading").textContent="Quiz Arena";renderQuizArena();return;}if(page==="games"){document.getElementById("pageHeading").textContent="Game Center";renderGameCenter();return;}if(page==="simulation"){renderSimulation();return;}if(page==="leaderboard"){renderLeaderboard();return;}}
+document.querySelectorAll(".side-link[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
+document.getElementById("logoutButton").addEventListener("click",()=>{if(!confirm("Are you sure you want to leave FINANCEVERSE?"))return;dashboardScreen.classList.add("hidden");loginScreen.classList.remove("hidden");document.getElementById("loginForm").reset();});
 
-function showBudgetIntro() {
-  const dynamicPage = document.getElementById("dynamicPage");
-  document.getElementById("pageHeading").textContent = "Budget Challenge";
-
-  dynamicPage.innerHTML = `
-    <div class="budget-container">
-      <div class="budget-header">
-        <span class="budget-label">FINANCEVERSE GAME</span>
-        <h2>💰 Budget Challenge</h2>
-        <p>Can you manage your money wisely?</p>
-      </div>
-
-      <div class="budget-intro">
-        <div class="budget-intro-icon">💳</div>
-        <h3>Your Monthly Budget</h3>
-        <div class="budget-income">100 Coins</div>
-        <p>
-          Kamu memiliki 100 Coins untuk memenuhi kebutuhan selama satu bulan.
-          Atur anggaranmu dengan bijak!
-        </p>
-        <ul>
-          <li>Prioritaskan kebutuhan utama.</li>
-          <li>Sisihkan uang untuk tabungan.</li>
-          <li>Jangan sampai pengeluaran melebihi anggaran.</li>
-        </ul>
-        <button id="startBudgetGame" class="game-play-button">
-          START CHALLENGE →
-        </button>
-        <button id="budgetBackToGames" class="match-back-button">
-          ← BACK TO GAME CENTER
-        </button>
-      </div>
-    </div>
-  `;
-
-  dynamicPage.classList.remove("hidden");
-}
-
-function startBudgetRound() {
-  renderBudgetBoard();
-}
-
-function renderBudgetBoard() {
-  const dynamicPage = document.getElementById("dynamicPage");
-  const total = budgetState.categories.reduce((sum, item) => sum + item.amount, 0);
-  const remaining = budgetState.income - total;
-  const allocatedPercent = Math.min(100, (total / budgetState.income) * 100);
-
-  dynamicPage.innerHTML = `
-    <div class="budget-container">
-      <div class="budget-header">
-        <span class="budget-label">YOUR FINANCIAL PLAN</span>
-        <h2>Manage Your Budget</h2>
-        <p>Atur pembagian uangmu sebelum menyelesaikan tantangan.</p>
-      </div>
-
-      <div class="budget-summary">
-        <div>
-          <span>Total Budget</span>
-          <strong>${budgetState.income} Coins</strong>
-        </div>
-        <div>
-          <span>Remaining</span>
-          <strong class="${remaining < 0 ? "budget-danger" : ""}">${remaining} Coins</strong>
-        </div>
-      </div>
-
-      <div class="budget-progress">
-        <div style="width:${allocatedPercent}%"></div>
-      </div>
-
-      <div class="budget-list">
-        ${budgetState.categories.map((item, index) => `
-          <div class="budget-item">
-            <div class="budget-item-info">
-              <span class="budget-item-icon">${item.icon}</span>
-              <div>
-                <strong>${item.name}</strong>
-                <small>${item.description} · Minimum ${item.minimum} Coins</small>
-              </div>
-            </div>
-            <div class="budget-controls">
-              <button type="button" class="budget-change"
-                data-index="${index}" data-change="-5"
-                ${item.amount < 5 ? "disabled" : ""}>−</button>
-              <strong>${item.amount}</strong>
-              <button type="button" class="budget-change"
-                data-index="${index}" data-change="5"
-                ${remaining < 5 ? "disabled" : ""}>+</button>
-            </div>
-          </div>
-        `).join("")}
-      </div>
-
-      <div class="budget-warning">
-        ${remaining > 0
-          ? `Masih ada ${remaining} Coins yang belum dialokasikan.`
-          : remaining === 0
-            ? "Seluruh anggaran sudah dialokasikan!"
-            : "Anggaranmu melebihi batas!"}
-      </div>
-
-      <div class="budget-actions">
-        <button id="finishBudgetGame" class="game-play-button" ${remaining !== 0 ? "disabled" : ""}>
-          SUBMIT BUDGET →
-        </button>
-        <button id="budgetCancelGame" class="match-back-button">
-          ← BACK TO GAME CENTER
-        </button>
-      </div>
-    </div>
-  `;
-
-  dynamicPage.classList.remove("hidden");
-}
-
-function calculateBudgetScore() {
-  // Skor berdasarkan terpenuhinya alokasi minimum pada setiap kategori.
-  let score = 0;
-
-  budgetState.categories.forEach(item => {
-    if (item.minimum === 0 || item.amount >= item.minimum) {
-      score += 20;
-    } else {
-      score += Math.floor((item.amount / item.minimum) * 20);
-    }
-  });
-
-  return Math.min(100, score);
-}
-
-function finishBudgetGame() {
-  if (budgetState.finished) return;
-
-  const total = budgetState.categories.reduce((sum, item) => sum + item.amount, 0);
-  if (total !== budgetState.income) return;
-
-  budgetState.finished = true;
-
-  const score = calculateBudgetScore();
-  const xp = Math.max(10, Math.floor(score / 5));
-  const savings = budgetState.categories.find(item => item.name === "Tabungan").amount;
-  const needsMet = budgetState.categories
-    .filter(item => item.name !== "Hiburan")
-        .every(item => item.amount >= item.minimum);
-
-  const feedback = score >= 90
-    ? "Excellent! Kamu sangat bijak dalam mengatur keuangan."
-    : score >= 70
-      ? "Good job! Pengelolaan anggaranmu sudah cukup baik."
-      : "Keep learning! Coba prioritaskan kebutuhan dan tabungan.";
-
-  const dynamicPage = document.getElementById("dynamicPage");
-
-  dynamicPage.innerHTML = `
-    <div class="budget-container budget-result">
-      <div class="budget-result-icon">🏆</div>
-      <span class="budget-label">CHALLENGE COMPLETED</span>
-      <h2>Budget Report</h2>
-      <div class="budget-score">${score}<small>/100</small></div>
-      <h3>${score >= 90 ? "Excellent!" : score >= 70 ? "Well Done!" : "Keep Practicing!"}</h3>
-      <p>${feedback}</p>
-
-      <div class="budget-result-details">
-        <div><span>Allocated Budget</span><strong>${total} Coins</strong></div>
-        <div><span>Saving Allocation</span><strong>${savings} Coins</strong></div>
-        <div><span>Essential Needs</span><strong>${needsMet ? "Fulfilled" : "Not Yet"}</strong></div>
-        <div><span>XP Earned</span><strong>+${xp} XP</strong></div>
-      </div>
-
-      <div class="budget-allocation-report">
-        <h3>Your Allocation</h3>
-        ${budgetState.categories.map(item => `
-          <div class="budget-report-row">
-            <span>${item.icon} ${item.name}</span>
-            <strong>${item.amount} Coins</strong>
-          </div>
-        `).join("")}
-      </div>
-
-      <button id="replayBudgetGame" class="game-play-button">PLAY AGAIN ↻</button>
-      <button id="backBudgetGame" class="match-back-button">BACK TO GAME CENTER</button>
-    </div>
-  `;
-
-  const xpValue = document.getElementById("xpValue");
-
-  if (xpValue) {
-    xpValue.textContent = (Number(xpValue.textContent) || 0) + xp;
-  }
-}
-
-// BUDGET CHALLENGE EVENTS
-// Event delegation keeps buttons working even when dynamicPage content changes.
-
-document.getElementById("dynamicPage").addEventListener("click", event => {
-  const target = event.target;
-
-  if (target.closest("#openBudgetGame")) {
-    renderBudgetGame();
-    return;
-  }
-
-  if (target.closest("#startBudgetGame")) {
-    startBudgetRound();
-    return;
-  }
-
-  if (target.closest("#budgetBackToGames") ||
-      target.closest("#budgetCancelGame") ||
-      target.closest("#backBudgetGame")) {
-    renderGameCenter();
-    return;
-  }
-
-  const changeButton = target.closest(".budget-change");
-
-  if (changeButton) {
-    if (budgetState.finished) return;
-
-    const index = Number(changeButton.dataset.index);
-    const change = Number(changeButton.dataset.change);
-    const item = budgetState.categories[index];
-
-    if (!item) return;
-
-    const currentTotal = budgetState.categories.reduce(
-      (sum, category) => sum + category.amount,
-      0
-    );
-
-    if (change < 0 && item.amount >= Math.abs(change)) {
-      item.amount += change;
-    } else if (change > 0 && currentTotal + change <= budgetState.income) {
-      item.amount += change;
-    }
-
-    renderBudgetBoard();
-    return;
-  }
-
-  if (target.closest("#finishBudgetGame")) {
-    finishBudgetGame();
-    return;
-  }
-
-  if (target.closest("#replayBudgetGame")) {
-    renderBudgetGame();
-  }
+// Game Center event delegation
+const dynamic=document.getElementById("dynamicPage");
+dynamic.addEventListener("click",event=>{const t=event.target;
+ if(t.closest("#openMarketGame")){renderMarketMaster();return;}if(t.closest("#openBudgetGame")){renderBudgetGame();return;}
+ if(t.closest("#startMarket")){renderMarketDay();return;}if(t.closest("#marketBack")){renderGameCenter();return;}
+ const price=t.closest("[data-price]");if(price){marketState.price=Number(price.dataset.price);dynamic.querySelectorAll("[data-price]").forEach(x=>x.classList.toggle("selected",x===price));const v=document.getElementById("marketPriceValue");if(v)v.textContent=marketState.price+" Coins";return;}
+ const marketing=t.closest("[data-marketing]");if(marketing){marketState.marketing=Number(marketing.dataset.marketing);dynamic.querySelectorAll("[data-marketing]").forEach(x=>x.classList.toggle("selected",x===marketing));return;}
+ if(t.closest("#marketStock"))return;if(t.closest("#runMarketDay")){const s=marketScenarios[marketState.day];const stock=Number(document.getElementById("marketStock").value);marketState.stock=stock;marketState.price=marketState.price||s.cost+3;runMarketDay();return;}
+ if(t.closest("#nextMarketDay")){marketState.day++;if(marketState.day>=5)finishMarket();else{marketState.price=marketScenarios[marketState.day].cost+3;marketState.marketing=0;renderMarketDay();}return;}if(t.closest("#replayMarket")){renderMarketMaster();return;}
+ if(t.closest("#startBudget")){renderBudgetDay();return;}if(t.closest("#budgetBack")){renderGameCenter();return;}const choice=t.closest("[data-budget-choice]");if(choice){applyBudgetChoice(Number(choice.dataset.budgetChoice));return;}if(t.closest("#budgetCareful")){budgetDaily("careful");return;}if(t.closest("#budgetBalanced")){budgetDaily("balanced");return;}if(t.closest("#budgetTreat")){budgetDaily("treat");return;}if(t.closest("#replayBudget")){renderBudgetGame();return;}
+ const opportunity=t.closest("[data-opportunity]");if(opportunity){const result=document.getElementById("opportunityResult");result.textContent=opportunity.dataset.opportunity==="book"?"You chose knowledge. Opportunity cost: the concert experience you gave up.":"You chose entertainment. Opportunity cost: the learning benefit of the book you gave up.";dynamic.querySelectorAll("[data-opportunity]").forEach(x=>x.classList.toggle("selected",x===opportunity));return;}
+ if(t.closest("#resetSimulation")){renderSimulation();return;}
 });
+dynamic.addEventListener("input",event=>{if(event.target.id==="simPrice")updateSimulation();if(event.target.id==="marketStock"){const v=Number(event.target.value);const val=document.getElementById("marketStockValue");const cost=document.getElementById("marketStockCost");if(val)val.textContent=v;if(cost)cost.textContent=v*marketScenarios[marketState.day].cost;}});
 
-console.log("FINANCEVERSE: Budget Challenge is ready!");
+console.log("FINANCEVERSE universe is ready!");

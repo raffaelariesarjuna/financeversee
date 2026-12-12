@@ -283,3 +283,108 @@ td{color:var(--muted)}
   font-weight: bold;
   margin-top: 12px;
 }
+
+/* ==========================================
+   FINANCEVERSE - REGISTER PAGE
+========================================== */
+
+#registerScreen {
+  min-height: 100vh;
+}
+
+#registerScreen .login-panel {
+  width: min(440px, 100%);
+  animation: appear .5s ease both;
+}
+
+#registerScreen .login-logo {
+  margin-bottom: 30px;
+}
+
+#registerScreen .role-picker {
+  margin: 24px 0;
+}
+
+#registerScreen #registerForm {
+  width: 100%;
+}
+
+#registerScreen #registerForm label {
+  display: block;
+  margin: 17px 0 8px;
+  font-size: 11px;
+  color: var(--white);
+}
+
+#registerScreen #registerForm input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #44435f;
+  background: #121329;
+  border-radius: 8px;
+  color: white;
+  outline: none;
+  transition: .2s;
+}
+
+#registerScreen #registerForm input:focus {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px #b29aff20;
+}
+
+#registerScreen #teacherCodeGroup {
+  margin-top: 8px;
+  padding: 15px;
+  background: #292544;
+  border: 1px solid #51437e;
+  border-radius: 10px;
+}
+
+#registerScreen #teacherCodeGroup small {
+  display: block;
+  margin-top: 9px;
+}
+
+#registerScreen .login-submit {
+  transition: .2s;
+}
+
+#registerScreen .login-submit:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+
+#registerScreen #registerMessage {
+  margin-top: 15px;
+  text-align: center;
+}
+
+#registerScreen #registerMessage.success {
+  color: var(--green);
+}
+
+#registerScreen #registerMessage.error {
+  color: var(--red);
+}
+
+#registerScreen .back-button:hover {
+  color: var(--gold);
+}
+
+#loginScreen #showRegister:hover {
+  color: var(--gold);
+}
+
+@media(max-width:480px) {
+  #registerScreen {
+    padding: 20px 14px;
+  }
+
+  #registerScreen .login-panel {
+    padding: 28px 20px;
+  }
+
+  #registerScreen .login-panel h2 {
+    font-size: 25px;
+  }
+}

@@ -2212,3 +2212,590 @@ document.head.appendChild(achievementStyle);
 ========================================== */
 
 console.log("FINANCEVERSE universe is ready.");
+
+/* ==========================================
+   FINANCEVERSE - TEACHER QUESTION MANAGEMENT
+   Tambahkan di bagian paling bawah script.js
+========================================== */
+
+const QUESTION_STORAGE_KEY = "financeverseManagedQuestions";
+let editingQuestionId = null;
+
+/* LOAD QUESTIONS */
+
+function getManagedQuestions() {
+  let saved = readStorage(QUESTION_STORAGE_KEY, null);
+
+  if (!Array.isArray(saved)) {
+    saved = quizQuestions.map((q, index) => ({
+      id: "default_" + index,
+      q: q.q,
+      a: [...q.a],
+      c: q.c,
+      e: q.e,
+      difficulty: "all"
+    }));
+
+    saveData(QUESTION_STORAGE_KEY, saved);
+  }
+
+  return saved;
+}
+
+function saveManagedQuestions(questions) {
+  saveData(QUESTION_STORAGE_KEY, questions);
+}
+
+/* QUESTION MANAGEMENT INTERFACE */
+
+function renderQuestionManager() {
+  if (selectedRole !== "teacher") return "";
+
+  const questions = getManagedQuestions();
+
+  return `
+    <div class="content-card" id="questionManagement"
+         style="margin-top:20px">
+
+      <div class="page-heading">
+        <p class="section-label">TEACHER CONTROL CENTER</p>
+        <h3>📝 Question Management</h3>
+        <p class="muted">
+          Create, edit, and manage Quiz Arena questions.
+        </p>
+      </div>
+
+      <div class="game-stats">
+        <div class="game-stat">
+          <small>TOTAL QUESTIONS</small>
+          <strong>${questions.length}</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>EASY</small>
+          <strong>${questions.filter(q =>
+            q.difficulty === "easy" || q.difficulty === "all"
+          ).length}</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>MEDIUM</small>
+          <strong>${questions.filter(q =>
+            q.difficulty === "medium" || q.difficulty === "all"
+          ).length}</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>HARD</small>
+          <strong>${questions.filter(q =>
+            q.difficulty === "hard" || q.difficulty === "all"
+          ).length}</strong>
+        </div>
+      </div>
+
+      <div class="question-card" style="margin-top:20px">
+        <h3 id="questionFormTitle">➕ Add New Question</h3>
+
+        <form id="managedQuestionForm">
+
+          <label>Question</label>
+          <textarea
+            id="managedQuestionText"
+            required
+            rows="3"
+            placeholder="Write your economics question..."
+            class="game-input"
+            style="width:100%;margin:10px 0"
+          ></textarea>
+
+          <label>Answer Option A</label>
+          <input
+            id="managedAnswer0"
+            class="game-input"
+            required
+            placeholder="Option A"
+            style="width:100%;margin:10px 0"
+          >
+
+          <label>Answer Option B</label>
+          <input
+            id="managedAnswer1"
+            class="game-input"
+            required
+            placeholder="Option B"
+            style="width:100%;margin:10px 0"
+          >
+
+          <label>Answer Option C</label>
+          <input
+            id="managedAnswer2"
+            class="game-input"
+            required
+            placeholder="Option C"
+            style="width:100%;margin:10px 0"
+          >
+
+          <label>Answer Option D</label>
+          <input
+            id="managedAnswer3"
+            class="game-input"
+            required
+            placeholder="Option D"
+            style="width:100%;margin:10px 0"
+          >
+
+          <label>Correct Answer</label>
+          <select
+            id="managedCorrectAnswer"
+            class="game-input"
+            style="width:100%;margin:10px 0"
+          >
+            <option value="0">A</option>
+            <option value="1">B</option>
+            <option value="2">C</option>
+            <option value="3">D</option>
+          </select>
+
+          <label>Difficulty</label>
+          <select
+            id="managedDifficulty"
+            class="game-input"
+            style="width:100%;margin:10px 0"
+          >
+            <option value="all">All Levels</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+
+          <label>Explanation / Discussion</label>
+          <textarea
+            id="managedExplanation"
+            class="game-input"
+            rows="3"
+            placeholder="Explain why the answer is correct..."
+            style="width:100%;margin:10px 0"
+          ></textarea>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px">
+            <button type="submit" class="primary-button">
+              💾 SAVE QUESTION
+            </button>
+
+            <button
+              type="button"
+              class="secondary-button"
+              id="cancelQuestionEdit"
+            >
+              CANCEL
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <div class="page-heading" style="margin-top:25px">
+        <p class="section-label">QUESTION DATABASE</p>
+        <h3>📚 Existing Questions</h3>
+      </div>
+
+      <div id="managedQuestionList">
+        ${renderManagedQuestionList(questions)}
+      </div>
+
+    </div>
+  `;
+}
+
+/* DISPLAY QUESTION LIST */
+
+function renderManagedQuestionList(questions) {
+  if (!questions.length) {
+    return '<p class="empty-state">No questions available.</p>';
+  }
+
+  return questions.map((question, index) => `
+    <div class="question-card" style="margin-bottom:15px">
+
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+
+        <strong>
+          ${index + 1}. ${escapeHTML(question.q)}
+        </strong>
+
+        <span class="game-tag">
+          ${escapeHTML(question.difficulty || "all").toUpperCase()}
+        </span>
+
+      </div>
+
+      <div style="margin-top:12px">
+        ${question.a.map((answer, i) => `
+          <p style="margin:7px 0">
+            <strong>${String.fromCharCode(65 + i)}.</strong>
+            ${escapeHTML(answer)}
+            ${i === Number(question.c)
+              ? '<span style="color:#f3c66b"> ✓ CORRECT</span>'
+              : ""}
+          </p>
+        `).join("")}
+      </div>
+
+      <p class="muted" style="margin-top:10px">
+        Explanation: ${escapeHTML(question.e || "-")}
+      </p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px">
+
+        <button
+          class="secondary-button"
+          data-question-edit="${escapeHTML(question.id)}"
+        >
+          ✏️ EDIT
+        </button>
+
+        <button
+          class="secondary-button"
+          data-question-delete="${escapeHTML(question.id)}"
+        >
+          🗑️ DELETE
+        </button>
+
+      </div>
+
+    </div>
+  `).join("");
+}
+
+/* RESET QUESTION FORM */
+
+function resetQuestionForm() {
+  editingQuestionId = null;
+
+  const form = $("managedQuestionForm");
+
+  if (form) form.reset();
+
+  if ($("questionFormTitle")) {
+    $("questionFormTitle").textContent = "➕ Add New Question";
+  }
+
+  const submit = document.querySelector(
+    '#managedQuestionForm button[type="submit"]'
+  );
+
+  if (submit) submit.textContent = "💾 SAVE QUESTION";
+}
+
+/* EDIT QUESTION */
+
+function editManagedQuestion(id) {
+  if (selectedRole !== "teacher") return;
+
+  const question = getManagedQuestions().find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!question) return;
+
+  editingQuestionId = question.id;
+
+  $("managedQuestionText").value = question.q;
+  $("managedAnswer0").value = question.a[0] || "";
+  $("managedAnswer1").value = question.a[1] || "";
+  $("managedAnswer2").value = question.a[2] || "";
+  $("managedAnswer3").value = question.a[3] || "";
+  $("managedCorrectAnswer").value = question.c;
+  $("managedDifficulty").value = question.difficulty || "all";
+  $("managedExplanation").value = question.e || "";
+
+  $("questionFormTitle").textContent = "✏️ Edit Question";
+
+  const submit = document.querySelector(
+    '#managedQuestionForm button[type="submit"]'
+  );
+
+  if (submit) submit.textContent = "💾 UPDATE QUESTION";
+
+  $("managedQuestionForm").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+/* DELETE QUESTION */
+
+function deleteManagedQuestion(id) {
+  if (selectedRole !== "teacher") return;
+
+  const confirmed = confirm(
+    "Are you sure you want to delete this question?"
+  );
+
+  if (!confirmed) return;
+
+  const questions = getManagedQuestions().filter(
+    item => String(item.id) !== String(id)
+  );
+
+  saveManagedQuestions(questions);
+
+  renderTeacherDashboard();
+}
+
+/* SAVE NEW OR UPDATED QUESTION */
+
+dynamicPage.addEventListener("submit", event => {
+  if (event.target.id !== "managedQuestionForm") return;
+
+  event.preventDefault();
+
+  if (selectedRole !== "teacher") return;
+
+  const questionText = $("managedQuestionText").value.trim();
+
+  const answers = [
+    $("managedAnswer0").value.trim(),
+    $("managedAnswer1").value.trim(),
+    $("managedAnswer2").value.trim(),
+    $("managedAnswer3").value.trim()
+  ];
+
+  const correctAnswer = Number(
+    $("managedCorrectAnswer").value
+  );
+
+  const explanation = $("managedExplanation").value.trim();
+
+  if (!questionText || answers.some(answer => !answer)) {
+    alert("Please complete the question and all four answer options.");
+    return;
+  }
+
+  const questions = getManagedQuestions();
+
+  const questionData = {
+    id: editingQuestionId || (
+      "question_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8)
+    ),
+    q: questionText,
+    a: answers,
+    c: correctAnswer,
+    e: explanation,
+    difficulty: $("managedDifficulty").value
+  };
+
+  if (editingQuestionId) {
+    const index = questions.findIndex(
+      item => String(item.id) === String(editingQuestionId)
+    );
+
+    if (index !== -1) {
+      questions[index] = questionData;
+    }
+  } else {
+    questions.push(questionData);
+  }
+
+  saveManagedQuestions(questions);
+
+  alert(
+    editingQuestionId
+      ? "Question updated successfully!"
+      : "New question added successfully!"
+  );
+
+  renderTeacherDashboard();
+});
+
+/* QUESTION MANAGEMENT BUTTONS */
+
+dynamicPage.addEventListener("click", event => {
+  const editButton = event.target.closest("[data-question-edit]");
+  const deleteButton = event.target.closest("[data-question-delete]");
+
+  if (editButton) {
+    editManagedQuestion(editButton.dataset.questionEdit);
+  }
+
+  if (deleteButton) {
+    deleteManagedQuestion(deleteButton.dataset.questionDelete);
+  }
+
+  if (event.target.closest("#cancelQuestionEdit")) {
+    resetQuestionForm();
+  }
+});
+
+/* REPLACE TEACHER DASHBOARD */
+
+renderTeacherDashboard = function() {
+  if (selectedRole !== "teacher") {
+    showPage("overview");
+    return;
+  }
+
+  const players = getStudentPlayers().sort((a, b) => {
+    const scoreDifference =
+      Number(b.score || 0) - Number(a.score || 0);
+
+    if (scoreDifference !== 0) return scoreDifference;
+
+    return Number(b.xp || 0) - Number(a.xp || 0);
+  });
+
+  const history = getHistory();
+
+  const totalPlayers = players.length;
+  const totalGames = history.length;
+
+  const totalScore = players.reduce(
+    (total, player) => total + Number(player.score || 0),
+    0
+  );
+
+  const averageScore = totalPlayers
+    ? Math.round(totalScore / totalPlayers)
+    : 0;
+
+  const topStudent = players[0];
+
+  dynamicPage.innerHTML = `
+    <div class="page-heading">
+      <p class="section-label">TEACHER CONTROL CENTER</p>
+      <h2>📊 Student Monitoring</h2>
+      <p class="muted">
+        Monitor student performance and manage learning questions.
+      </p>
+    </div>
+
+    <div class="game-stats">
+
+      <div class="game-stat">
+        <small>TOTAL STUDENTS</small>
+        <strong>${totalPlayers}</strong>
+      </div>
+
+      <div class="game-stat">
+        <small>TOTAL GAMES</small>
+        <strong>${totalGames}</strong>
+      </div>
+
+      <div class="game-stat">
+        <small>AVERAGE SCORE</small>
+        <strong>${averageScore}</strong>
+      </div>
+
+      <div class="game-stat">
+        <small>TOP STUDENT</small>
+        <strong style="font-size:16px">
+          ${topStudent
+            ? escapeHTML(topStudent.name || "Explorer")
+            : "-"}
+        </strong>
+      </div>
+
+    </div>
+
+    <div class="content-card">
+      <div class="page-heading">
+        <p class="section-label">STUDENT PERFORMANCE</p>
+        <h3>🏆 Student Ranking</h3>
+      </div>
+
+      ${renderStudentTable(players)}
+    </div>
+
+    <div class="content-card" style="margin-top:18px">
+      <div class="page-heading">
+        <p class="section-label">LEARNING ACTIVITY</p>
+        <h3>🕹️ Recent Game Activities</h3>
+      </div>
+
+      ${renderRecentActivities()}
+    </div>
+
+    ${renderQuestionManager()}
+  `;
+};
+
+/* REPLACE QUIZ SETUP */
+
+renderQuizSetup = function() {
+  dynamicPage.innerHTML = `
+    <div class="page-heading">
+      <p class="section-label">KNOWLEDGE CHALLENGE</p>
+      <h2>⚡ Quiz Arena</h2>
+
+      <p class="muted">
+        Test your economics knowledge and earn XP.
+      </p>
+    </div>
+
+    <div class="game-panel">
+      <h3>Select Difficulty</h3>
+
+      <div class="game-toolbar">
+        <select id="quizDifficulty">
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+
+        <button class="primary-button" id="startQuizButton">
+          START QUIZ →
+        </button>
+      </div>
+
+      <p class="muted">
+        Easy: 25 seconds · Medium: 18 seconds · Hard: 12 seconds per question.
+      </p>
+
+      <p class="muted">
+        You have limited lives. Correct answers earn points and XP.
+      </p>
+    </div>`;
+};
+
+/* REPLACE QUIZ START FUNCTION */
+
+startQuiz = function(difficulty) {
+  const settings = difficultySettings[difficulty];
+
+  const allQuestions = getManagedQuestions();
+
+  let availableQuestions = allQuestions.filter(question => {
+    return question.difficulty === "all" ||
+           question.difficulty === difficulty;
+  });
+
+  if (!availableQuestions.length) {
+    alert("There are no questions for this difficulty yet.");
+    return;
+  }
+
+  availableQuestions = [...availableQuestions]
+    .sort(() => Math.random() - 0.5);
+
+  const questions = availableQuestions.slice(
+    0,
+    Math.min(settings.count, availableQuestions.length)
+  );
+
+  quizState = {
+    questions,
+    index: 0,
+    score: 0,
+    xp: 0,
+    lives: settings.lives,
+    time: settings.time,
+    difficulty,
+    answered: false,
+    correct: 0,
+    finished: false
+  };
+
+  renderQuizQuestion();
+};
+
+console.log("FINANCEVERSE Question Management is ready.");

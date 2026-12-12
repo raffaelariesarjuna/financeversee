@@ -218,3 +218,68 @@ td{color:var(--muted)}
  .achievement-grid{grid-template-columns:1fr}
  .stats-grid{grid-template-columns:1fr}
 }
+
+
+/* ACHIEVEMENT NOTIFICATION */
+
+.achievement-notification {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px 22px;
+  background: #22233f;
+  border: 1px solid #f3c66b;
+  border-radius: 14px;
+  color: white;
+  box-shadow: 0 10px 35px rgba(0,0,0,.4);
+  opacity: 0;
+  transform: translateX(120%);
+  transition: .4s ease;
+}
+
+.achievement-notification.show {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.achievement-notification-icon {
+  font-size: 35px;
+}
+
+.achievement-notification strong {
+  color: #f3c66b;
+  font-size: 12px;
+}
+
+.achievement-notification p {
+  margin: 5px 0 0;
+}
+
+.achievement-progress {
+  margin-bottom: 22px;
+}
+
+.achievement-progress-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.achievement-card.unlocked {
+  border: 1px solid #f3c66b;
+}
+
+.achievement-card.locked {
+  opacity: .55;
+  filter: grayscale(.8);
+}
+
+.achievement-status {
+  color: var(--gold);
+  font-weight: bold;
+  margin-top: 12px;
+}

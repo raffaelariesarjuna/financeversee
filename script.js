@@ -2799,3 +2799,293 @@ startQuiz = function(difficulty) {
 };
 
 console.log("FINANCEVERSE Question Management is ready.");
+
+/* ==========================================
+   FINANCEVERSE - FINAL ROLE ACCESS CONTROL
+   STUDENT & TEACHER SEPARATION
+========================================== */
+
+/* 1. ATUR TAMPILAN MENU BERDASARKAN ROLE */
+
+function applyRoleAccess() {
+  const isTeacher = selectedRole === "teacher";
+
+  document.querySelectorAll(".student-only").forEach(element => {
+    element.classList.toggle("hidden", isTeacher);
+  });
+
+  document.querySelectorAll(".teacher-only").forEach(element => {
+    element.classList.toggle("hidden", !isTeacher);
+  });
+
+  $("userRole").textContent = isTeacher ? "Teacher" : "Student";
+}
+
+/* Terapkan setelah proses login yang sudah ada */
+$("loginForm").addEventListener("submit", () => {
+  setTimeout(() => {
+    applyRoleAccess();
+    showPage("overview");
+  }, 0);
+});
+
+/* 2. BATASI AKSES HALAMAN */
+
+const originalShowPage = showPage;
+
+showPage = function(page) {
+  const studentPages = [
+    "quiz",
+    "games",
+    "leaderboard",
+    "achievements",
+    "history"
+  ];
+
+  if (
+    selectedRole === "teacher" &&
+    studentPages.includes(page)
+  ) {
+    alert("This feature is only available for students.");
+    originalShowPage("overview");
+    return;
+  }
+
+  if (
+    selectedRole === "student" &&
+    page === "teacher"
+  ) {
+    originalShowPage("overview");
+    return;
+  }
+
+  originalShowPage(page);
+};
+
+/* 3. PASTIKAN GURU TIDAK BISA MENDAPATKAN XP */
+
+const originalRecordGame = recordGame;
+
+recordGame = function(game, score, xp, difficulty) {
+  if (selectedRole !== "student") {
+    console.warn("Teacher accounts cannot record game results.");
+    return;
+  }
+
+  originalRecordGame(game, score, xp, difficulty);
+};
+
+/* 4. LINDUNGI SEMUA FUNGSI PERMAINAN */
+
+const originalStartMemory = startMemory;
+startMemory = function(difficulty) {
+  if (selectedRole !== "student") return;
+  originalStartMemory(difficulty);
+};
+
+const originalStartSorting = startSorting;
+startSorting = function(difficulty) {
+  if (selectedRole !== "student") return;
+  originalStartSorting(difficulty);
+};
+
+const originalStartWord = startWord;
+startWord = function(difficulty) {
+  if (selectedRole !== "student") return;
+  originalStartWord(difficulty);
+};
+
+/* startQuiz sudah menggunakan soal dari guru */
+const originalStartQuiz = startQuiz;
+startQuiz = function(difficulty) {
+  if (selectedRole !== "student") return;
+  originalStartQuiz(difficulty);
+};
+
+/* 5. FILTER AKTIVITAS KHUSUS SISWA */
+
+function getStudentHistory() {
+  const studentNames = new Set(
+    getStudentPlayers().map(player => player.name)
+  );
+
+  return getHistory().filter(item => {
+    return studentNames.has(item.name);
+  });
+}
+
+/* 6. PERBARUI RECENT ACTIVITIES */
+
+renderRecentActivities = function() {
+  const history = getStudentHistory().slice(0, 30);
+
+  if (!history.length) {
+    return `
+      <p class="empty-state">
+        No student activities recorded yet.
+      </p>`;
+  }
+
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>STUDENT</th>
+            <th>GAME</th>
+            <th>SCORE</th>
+            <th>XP</th>
+            <th>DATE</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${history.map(item => `
+            <tr>
+              <td>${escapeHTML(item.name || "Explorer")}</td>
+              <td>${escapeHTML(item.game || "Game")}</td>
+              <td>${Number(item.score) || 0}</td>
+              <td>+${Number(item.xp) || 0}</td>
+              <td>${escapeHTML(item.date || "-")}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>`;
+};
+
+/* 7. PERBARUI DASHBOARD GURU */
+
+renderTeacherDashboard = function() {
+  if (selectedRole !== "teacher") {
+    showPage("overview");
+    return;
+  }
+
+  const players = getStudentPlayers().sort((a, b) => {
+    const difference =
+      Number(b.score || 0) - Number(a.score || 0);
+
+    return difference ||
+      Number(b.xp || 0) - Number(a.xp || 0);
+  });
+
+  const history = getStudentHistory();
+
+  const totalPlayers = players.length;
+  const totalGames = history.length;
+
+  const totalScore = players.reduce(
+    (total, player) =>
+      total + Number(player.score || 0),
+    0
+  );
+
+  const averageScore = totalPlayers
+    ? Math.round(totalScore / totalPlayers)
+    : 0;
+
+  const topStudent = players[0];
+
+  dynamicPage.innerHTML = `
+    <div class="page-heading">
+      <p class="section-label">TEACHER CONTROL CENTER</p>
+      <h2>📊 Student Monitoring</h2>
+      <p class="muted">
+        Monitor student performance and manage learning questions.
+      </p>
+    </div>
+
+    <div class="game-stats">
+      <div class="game-stat">
+        <small>TOTAL STUDENTS</small>
+        <strong>${totalPlayers}</strong>
+      </div>
+
+      <div class="game-stat">
+        <small>TOTAL GAMES</small>
+        <strong>${totalGames}</strong>
+      </div>
+
+      <div class="game-stat">
+        <small>AVERAGE SCORE</small>
+        <strong>${averageScore}</strong>
+      </div>
+
+      <div class="game-stat">
+        <small>TOP STUDENT</small>
+        <strong style="font-size:16px">
+          ${topStudent
+            ? escapeHTML(topStudent.name || "Explorer")
+            : "-"}
+        </strong>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <div class="page-heading">
+        <p class="section-label">STUDENT PERFORMANCE</p>
+        <h3>🏆 Student Ranking</h3>
+      </div>
+
+      ${renderStudentTable(players)}
+    </div>
+
+    <div class="content-card" style="margin-top:18px">
+      <div class="page-heading">
+        <p class="section-label">LEARNING ACTIVITY</p>
+        <h3>🕹️ Recent Game Activities</h3>
+      </div>
+
+      ${renderRecentActivities()}
+    </div>
+
+    ${renderQuestionManager()}
+  `;
+};
+
+/* 8. PASTIKAN QUIZ ARENA HANYA UNTUK SISWA */
+
+const originalRenderQuizSetup = renderQuizSetup;
+renderQuizSetup = function() {
+  if (selectedRole !== "student") {
+    showPage("overview");
+    return;
+  }
+
+  originalRenderQuizSetup();
+};
+
+/* 9. PASTIKAN GAME CENTER HANYA UNTUK SISWA */
+
+const originalRenderGameCenter = renderGameCenter;
+renderGameCenter = function() {
+  if (selectedRole !== "student") {
+    showPage("overview");
+    return;
+  }
+
+  originalRenderGameCenter();
+};
+
+/* 10. LOGOUT DAN RESET TAMPILAN */
+
+$("logoutButton").addEventListener("click", () => {
+  clearInterval(activeTimer);
+  activeTimer = null;
+
+  selectedRole = "student";
+
+  document.querySelectorAll(".role-button").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.role === "student"
+    );
+  });
+
+  applyRoleAccess();
+});
+
+/* 11. SELESAI */
+
+console.log("FINANCEVERSE Role Access Control is ready.");

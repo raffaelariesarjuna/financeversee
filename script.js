@@ -1,3 +1,16 @@
+/* ==========================================
+   FINANCEVERSE - SUPABASE CONNECTION
+========================================== */
+
+const SUPABASE_URL = "https://iqaqbsdmwhcmtmboztot.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_8b2YLoL61LVhRW04tEm-VQ_B_Zycw6F";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+
+console.log("FINANCEVERSE Supabase Connected!");
 
 /* ==========================================
    FINANCEVERSE - FINAL MAIN SYSTEM

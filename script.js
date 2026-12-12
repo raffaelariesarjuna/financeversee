@@ -481,7 +481,11 @@ if (page === "quiz") {
     renderQuizArena();
     return;
 }
-
+if (page === "games") {
+    document.getElementById("pageHeading").textContent = "Game Center";
+    renderGameCenter();
+    return;
+}
     const content = pageContent[page];
 
     if (!content) return;

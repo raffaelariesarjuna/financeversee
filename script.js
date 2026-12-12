@@ -1,9 +1,10 @@
 
 /* ==========================================
-   FINANCEVERSE - MAIN SYSTEM
+   FINANCEVERSE - FINAL MAIN SYSTEM
 ========================================== */
 
 const $ = id => document.getElementById(id);
+
 const introScreen = $("introScreen");
 const loginScreen = $("loginScreen");
 const dashboardScreen = $("dashboardScreen");
@@ -18,9 +19,14 @@ const STORAGE_KEY = "financeversePlayers";
 const HISTORY_KEY = "financeverseHistory";
 const ACHIEVEMENT_KEY = "financeverseAchievements";
 
+/* ==========================================
+   STORAGE SYSTEM
+========================================== */
+
 function readStorage(key, fallback) {
   try {
-    return JSON.parse(localStorage.getItem(key)) || fallback;
+    const data = JSON.parse(localStorage.getItem(key));
+    return data ?? fallback;
   } catch {
     return fallback;
   }
@@ -44,6 +50,7 @@ function saveData(key, value) {
 
 function getPlayer() {
   const players = getPlayers();
+
   if (!players[currentUser]) {
     players[currentUser] = {
       name: currentUser,
@@ -52,15 +59,20 @@ function getPlayer() {
       games: 0,
       level: 1
     };
+
     saveData(STORAGE_KEY, players);
   }
+
   return players[currentUser];
 }
 
-/* INTRO */
+/* ==========================================
+   INTRO
+========================================== */
 
 function finishIntro() {
   if (introFinished) return;
+
   introFinished = true;
   $("loadingBar").style.width = "100%";
   $("loadingText").textContent = "UNIVERSE READY!";
@@ -68,8 +80,10 @@ function finishIntro() {
 }
 
 let introProgress = 0;
+
 const introTimer = setInterval(() => {
   introProgress = Math.min(100, introProgress + 2);
+
   $("loadingBar").style.width = introProgress + "%";
 
   if (introProgress < 30) {
@@ -90,6 +104,7 @@ function openLogin() {
 }
 
 $("enterButton").addEventListener("click", openLogin);
+
 $("skipIntro").addEventListener("click", () => {
   clearInterval(introTimer);
   finishIntro();
@@ -103,13 +118,18 @@ $("backToIntro").addEventListener("click", () => {
 
 document.querySelectorAll(".role-button").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".role-button").forEach(item => item.classList.remove("active"));
+    document.querySelectorAll(".role-button").forEach(item => {
+      item.classList.remove("active");
+    });
+
     button.classList.add("active");
     selectedRole = button.dataset.role;
   });
 });
 
-/* LOGIN */
+/* ==========================================
+   LOGIN
+========================================== */
 
 $("loginForm").addEventListener("submit", event => {
   event.preventDefault();
@@ -130,11 +150,14 @@ $("loginForm").addEventListener("submit", event => {
 
   $("userName").textContent = currentUser;
   $("userAvatar").textContent = currentUser.charAt(0).toUpperCase();
-  $("userRole").textContent = selectedRole === "student" ? "Student" : "Teacher";
+  $("userRole").textContent =
+    selectedRole === "student" ? "Student" : "Teacher";
+
   $("welcomeName").textContent = currentUser;
   $("teacherWelcome").textContent = currentUser;
 
   const teacher = selectedRole === "teacher";
+
   $("studentOverview").classList.toggle("hidden", teacher);
   $("teacherOverview").classList.toggle("hidden", !teacher);
 
@@ -146,51 +169,72 @@ $("loginForm").addEventListener("submit", event => {
   showPage("overview");
 });
 
-/* REWARDS AND PROGRESS */
+/* ==========================================
+   REWARDS AND PROGRESS
+========================================== */
 
 function refreshDashboard() {
   const player = getPlayer();
+
   player.level = Math.floor(player.xp / 100) + 1;
+
+  const players = getPlayers();
+  players[currentUser] = player;
+  saveData(STORAGE_KEY, players);
 
   $("xpValue").textContent = player.xp;
   $("levelValue").textContent = String(player.level).padStart(2, "0");
   $("scoreValue").textContent = player.score;
 
   const progress = player.xp % 100;
+
   $("levelProgressBar").style.width = progress + "%";
   $("levelProgressText").textContent = progress + " / 100 XP";
-  $("levelMessage").textContent = (100 - progress) + " XP to your next level.";
+  $("levelMessage").textContent =
+    (100 - progress) + " XP to your next level.";
 
-  const players = Object.values(getPlayers());
+  const allPlayers = Object.values(getPlayers());
   const history = getHistory();
 
-  $("teacherPlayers").textContent = players.length;
+  $("teacherPlayers").textContent = allPlayers.length;
   $("teacherGames").textContent = history.length;
 
   const average = history.length
-    ? Math.round(history.reduce((sum, item) => sum + item.score, 0) / history.length)
+    ? Math.round(
+        history.reduce((sum, item) => sum + Number(item.score || 0), 0)
+        / history.length
+      )
     : 0;
 
   $("teacherAverage").textContent = average;
-
-  $("teacherSummary").innerHTML = renderStudentTable(players);
+  $("teacherSummary").innerHTML = renderStudentTable(allPlayers);
 }
 
 function renderStudentTable(players) {
-  if (!players.length) return '<p class="empty-state">No student records yet.</p>';
+  if (!players.length) {
+    return '<p class="empty-state">No student records yet.</p>';
+  }
 
   return `
     <div class="table-wrap">
       <table>
-        <thead><tr><th>STUDENT</th><th>LEVEL</th><th>XP</th><th>SCORE</th><th>GAMES</th></tr></thead>
+        <thead>
+          <tr>
+            <th>STUDENT</th>
+            <th>LEVEL</th>
+            <th>XP</th>
+            <th>SCORE</th>
+            <th>GAMES</th>
+          </tr>
+        </thead>
         <tbody>
           ${players.map(p => `
             <tr>
               <td>${escapeHTML(p.name)}</td>
               <td>${p.level || 1}</td>
-              <td>${p.xp}</td>
-              <td>${p.score}</td>
-              <td>${p.games}</td>
+              <td>${p.xp || 0}</td>
+              <td>${p.score || 0}</td>
+              <td>${p.games || 0}</td>
             </tr>
           `).join("")}
         </tbody>
@@ -200,48 +244,88 @@ function renderStudentTable(players) {
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   }[char]));
 }
 
-function recordGame(game, score, xp, difficulty) {
-  const players = getPlayers();
-  const player = players[currentUser] || {
-    name: currentUser, xp: 0, score: 0, games: 0, level: 1
-  };
-
-  player.xp += xp;
-  player.score += score;
-  player.games += 1;
-  player.level = Math.floor(player.xp / 100) + 1;
-  players[currentUser] = player;
-  saveData(STORAGE_KEY, players);
-
-  const history = getHistory();
-  history.unshift({
-    name: currentUser,
-    game,
-    score,
-    xp,
-    difficulty,
-    date: new Date().toLocaleString("id-ID")
-  });
-  saveData(HISTORY_KEY, history.slice(0, 200));
-
-  checkAchievements(player);
-  refreshDashboard();
-}
+/* ==========================================
+   ACHIEVEMENT DATA
+========================================== */
 
 const achievementList = [
-  {id:"first",icon:"🎮",name:"First Adventure",description:"Complete your first game."},
-  {id:"five",icon:"⭐",name:"Rising Explorer",description:"Complete five games."},
-  {id:"xp100",icon:"💎",name:"XP Collector",description:"Collect 100 XP."},
-  {id:"level5",icon:"🚀",name:"Space Explorer",description:"Reach level 5."},
-  {id:"score500",icon:"🏆",name:"High Scorer",description:"Earn 500 total points."}
+  {
+    id: "first",
+    icon: "🎮",
+    name: "First Adventure",
+    description: "Complete your first game."
+  },
+  {
+    id: "five",
+    icon: "⭐",
+    name: "Rising Explorer",
+    description: "Complete five games."
+  },
+  {
+    id: "xp100",
+    icon: "💎",
+    name: "XP Collector",
+    description: "Collect 100 XP."
+  },
+  {
+    id: "level5",
+    icon: "🚀",
+    name: "Space Explorer",
+    description: "Reach level 5."
+  },
+  {
+    id: "score500",
+    icon: "🏆",
+    name: "High Scorer",
+    description: "Earn 500 total points."
+  }
 ];
+
+/* ==========================================
+   ACHIEVEMENT NOTIFICATION
+========================================== */
+
+function showAchievementNotification(badges) {
+  const notification = document.createElement("div");
+
+  notification.className = "achievement-notification";
+
+  notification.innerHTML = `
+    <div class="achievement-notification-icon">🏆</div>
+    <div>
+      <strong>ACHIEVEMENT UNLOCKED!</strong>
+      ${badges.map(badge => `
+        <p>${badge.icon} ${escapeHTML(badge.name)}</p>
+      `).join("")}
+    </div>
+  `;
+
+  document.body.appendChild(notification);
+
+  setTimeout(() => {
+    notification.classList.add("show");
+  }, 100);
+
+  setTimeout(() => {
+    notification.remove();
+  }, 4500);
+}
+
+/* ==========================================
+   CHECK ACHIEVEMENTS
+========================================== */
 
 function checkAchievements(player) {
   const unlocked = getAchievements();
+
   const checks = {
     first: player.games >= 1,
     five: player.games >= 5,
@@ -250,36 +334,105 @@ function checkAchievements(player) {
     score500: player.score >= 500
   };
 
+  const newBadges = [];
+
   Object.keys(checks).forEach(id => {
-    if (checks[id] && !unlocked[currentUser + "_" + id]) {
-      unlocked[currentUser + "_" + id] = true;
+    const key = currentUser + "_" + id;
+
+    if (checks[id] && !unlocked[key]) {
+      unlocked[key] = {
+        unlocked: true,
+        date: new Date().toLocaleDateString("id-ID")
+      };
+
+      const badge = achievementList.find(item => item.id === id);
+
+      if (badge) newBadges.push(badge);
     }
   });
 
   saveData(ACHIEVEMENT_KEY, unlocked);
+
+  if (newBadges.length) {
+    showAchievementNotification(newBadges);
+  }
 }
 
-/* NAVIGATION */
+/* ==========================================
+   RECORD GAME
+========================================== */
+
+function recordGame(game, score, xp, difficulty) {
+  const players = getPlayers();
+
+  const player = players[currentUser] || {
+    name: currentUser,
+    xp: 0,
+    score: 0,
+    games: 0,
+    level: 1
+  };
+
+  player.xp += Number(xp || 0);
+  player.score += Number(score || 0);
+  player.games += 1;
+  player.level = Math.floor(player.xp / 100) + 1;
+
+  players[currentUser] = player;
+
+  saveData(STORAGE_KEY, players);
+
+  const history = getHistory();
+
+  history.unshift({
+    name: currentUser,
+    game,
+    score: Number(score || 0),
+    xp: Number(xp || 0),
+    difficulty,
+    date: new Date().toLocaleString("id-ID")
+  });
+
+  saveData(HISTORY_KEY, history.slice(0, 200));
+
+  checkAchievements(player);
+  refreshDashboard();
+}
+
+/* ==========================================
+   NAVIGATION
+========================================== */
 
 function showPage(page) {
   clearInterval(activeTimer);
   activeTimer = null;
 
-  $("pageTitle").textContent = page === "overview"
-    ? "Dashboard"
-    : page === "quiz" ? "Quiz Arena"
-    : page === "games" ? "Game Center"
-    : page === "leaderboard" ? "Leaderboard"
-    : page === "achievements" ? "Achievements"
-    : page === "history" ? "Game History"
-    : "Teacher Dashboard";
+  const titles = {
+    overview: "Dashboard",
+    quiz: "Quiz Arena",
+    games: "Game Center",
+    leaderboard: "Leaderboard",
+    achievements: "Achievements",
+    history: "Game History",
+    teacher: "Teacher Dashboard"
+  };
+
+  $("pageTitle").textContent = titles[page] || "Dashboard";
 
   document.querySelectorAll(".side-link[data-page]").forEach(button => {
     button.classList.toggle("active", button.dataset.page === page);
   });
 
-  $("studentOverview").classList.toggle("hidden", page !== "overview" || selectedRole === "teacher");
-  $("teacherOverview").classList.toggle("hidden", page !== "overview" || selectedRole !== "teacher");
+  $("studentOverview").classList.toggle(
+    "hidden",
+    page !== "overview" || selectedRole === "teacher"
+  );
+
+  $("teacherOverview").classList.toggle(
+    "hidden",
+    page !== "overview" || selectedRole !== "teacher"
+  );
+
   dynamicPage.classList.add("hidden");
 
   if (page === "overview") {
@@ -299,24 +452,33 @@ function showPage(page) {
 
 document.querySelectorAll("[data-page]").forEach(button => {
   button.addEventListener("click", () => {
-    if (button.dataset.page === "teacher" && selectedRole !== "teacher") return;
+    if (
+      button.dataset.page === "teacher" &&
+      selectedRole !== "teacher"
+    ) return;
+
     showPage(button.dataset.page);
   });
 });
 
 document.addEventListener("click", event => {
   const go = event.target.closest("[data-go]");
+
   if (go) showPage(go.dataset.go);
 });
 
 $("logoutButton").addEventListener("click", () => {
   clearInterval(activeTimer);
+
   dashboardScreen.classList.add("hidden");
   loginScreen.classList.remove("hidden");
+
   $("password").value = "";
 });
 
-/* GAME CENTER */
+/* ==========================================
+   GAME CENTER
+========================================== */
 
 function renderGameCenter() {
   dynamicPage.innerHTML = `
@@ -336,13 +498,19 @@ function renderGameCenter() {
     </div>
 
     <div class="game-center-grid">
+
       <article class="game-menu-card">
         <div class="game-menu-icon">🧩</div>
         <span class="game-tag">MEMORY CHALLENGE</span>
         <h3>Memory Match</h3>
         <p>Match economic terms with their correct definitions.</p>
-        <div class="game-menu-info"><span>Memory skills</span><span>Earn XP</span></div>
-        <button class="game-play-button" data-game="memory">PLAY GAME →</button>
+        <div class="game-menu-info">
+          <span>Memory skills</span>
+          <span>Earn XP</span>
+        </div>
+        <button class="game-play-button" data-game="memory">
+          PLAY GAME →
+        </button>
       </article>
 
       <article class="game-menu-card">
@@ -350,8 +518,13 @@ function renderGameCenter() {
         <span class="game-tag">SORTING CHALLENGE</span>
         <h3>Sorting Rush</h3>
         <p>Sort economic concepts into their correct categories.</p>
-        <div class="game-menu-info"><span>Classification</span><span>Earn XP</span></div>
-        <button class="game-play-button" data-game="sorting">PLAY GAME →</button>
+        <div class="game-menu-info">
+          <span>Classification</span>
+          <span>Earn XP</span>
+        </div>
+        <button class="game-play-button" data-game="sorting">
+          PLAY GAME →
+        </button>
       </article>
 
       <article class="game-menu-card">
@@ -359,8 +532,13 @@ function renderGameCenter() {
         <span class="game-tag">WORD CHALLENGE</span>
         <h3>Word Scramble</h3>
         <p>Unscramble economics vocabulary before time runs out.</p>
-        <div class="game-menu-info"><span>Vocabulary</span><span>Earn XP</span></div>
-        <button class="game-play-button" data-game="word">PLAY GAME →</button>
+        <div class="game-menu-info">
+          <span>Vocabulary</span>
+          <span>Earn XP</span>
+        </div>
+        <button class="game-play-button" data-game="word">
+          PLAY GAME →
+        </button>
       </article>
 
       <article class="game-menu-card">
@@ -368,18 +546,41 @@ function renderGameCenter() {
         <span class="game-tag">KNOWLEDGE CHALLENGE</span>
         <h3>Quiz Arena</h3>
         <p>Challenge yourself with economics multiple-choice questions.</p>
-        <div class="game-menu-info"><span>Multiple choice</span><span>Earn XP</span></div>
-        <button class="game-play-button" data-game="quiz">PLAY GAME →</button>
+        <div class="game-menu-info">
+          <span>Multiple choice</span>
+          <span>Earn XP</span>
+        </div>
+        <button class="game-play-button" data-game="quiz">
+          PLAY GAME →
+        </button>
       </article>
+
     </div>`;
 }
 
-/* DIFFICULTY DATA */
+/* ==========================================
+   DIFFICULTY SETTINGS
+========================================== */
 
 const difficultySettings = {
-  easy: {time:25, lives:3, count:5, xp:5},
-  medium: {time:18, lives:3, count:7, xp:8},
-  hard: {time:12, lives:2, count:10, xp:12}
+  easy: {
+    time: 25,
+    lives: 3,
+    count: 5,
+    xp: 5
+  },
+  medium: {
+    time: 18,
+    lives: 3,
+    count: 7,
+    xp: 8
+  },
+  hard: {
+    time: 12,
+    lives: 2,
+    count: 10,
+    xp: 12
+  }
 };
 
 function currentDifficulty() {
@@ -388,6 +589,7 @@ function currentDifficulty() {
 
 dynamicPage.addEventListener("click", event => {
   const button = event.target.closest("[data-game]");
+
   if (!button) return;
 
   const difficulty = currentDifficulty();
@@ -399,36 +601,60 @@ dynamicPage.addEventListener("click", event => {
   if (game === "quiz") startQuiz(difficulty);
 });
 
-/* MEMORY MATCH */
+/* ==========================================
+   MEMORY MATCH
+========================================== */
 
 const memoryPairs = [
-  ["PRODUKSI","Kegiatan menghasilkan barang atau jasa."],
-  ["DISTRIBUSI","Kegiatan menyalurkan barang."],
-  ["KONSUMSI","Kegiatan menggunakan barang atau jasa."],
-  ["KELANGKAAN","Kebutuhan lebih besar daripada sumber daya."],
-  ["INFLASI","Kenaikan harga secara umum dan terus-menerus."],
-  ["PAJAK","Pungutan wajib berdasarkan undang-undang."],
-  ["TABUNGAN","Bagian pendapatan yang tidak dibelanjakan."],
-  ["INVESTASI","Penanaman modal untuk memperoleh keuntungan."]
+  ["PRODUKSI", "Kegiatan menghasilkan barang atau jasa."],
+  ["DISTRIBUSI", "Kegiatan menyalurkan barang."],
+  ["KONSUMSI", "Kegiatan menggunakan barang atau jasa."],
+  ["KELANGKAAN", "Kebutuhan lebih besar daripada sumber daya."],
+  ["INFLASI", "Kenaikan harga secara umum dan terus-menerus."],
+  ["PAJAK", "Pungutan wajib berdasarkan undang-undang."],
+  ["TABUNGAN", "Bagian pendapatan yang tidak dibelanjakan."],
+  ["INVESTASI", "Penanaman modal untuk memperoleh keuntungan."]
 ];
 
 let memoryState = {};
 
 function startMemory(difficulty) {
-  const settings = difficultySettings[difficulty];
-  const pairs = memoryPairs.slice(0, difficulty === "easy" ? 4 : difficulty === "medium" ? 6 : 8);
+  const pairs = memoryPairs.slice(
+    0,
+    difficulty === "easy" ? 4 :
+    difficulty === "medium" ? 6 : 8
+  );
+
   let cards = [];
 
   pairs.forEach((pair, index) => {
-    cards.push({id:index,type:"term",pair:index,text:pair[0]});
-    cards.push({id:index+100,type:"definition",pair:index,text:pair[1]});
+    cards.push({
+      id: index,
+      type: "term",
+      pair: index,
+      text: pair[0]
+    });
+
+    cards.push({
+      id: index + 100,
+      type: "definition",
+      pair: index,
+      text: pair[1]
+    });
   });
 
-  cards.sort(() => Math.random() - .5);
+  cards.sort(() => Math.random() - 0.5);
 
   memoryState = {
-    cards, selected:[], matched:[], moves:0,
-    score:0,xp:0,locked:false,difficulty,finished:false
+    cards,
+    selected: [],
+    matched: [],
+    moves: 0,
+    score: 0,
+    xp: 0,
+    locked: false,
+    difficulty,
+    finished: false
   };
 
   renderMemory();
@@ -437,44 +663,79 @@ function startMemory(difficulty) {
 function renderMemory() {
   dynamicPage.innerHTML = `
     <div class="game-panel">
-      <button class="secondary-button" data-back-games>← Game Center</button>
+      <button class="secondary-button" data-back-games>
+        ← Game Center
+      </button>
+
       <h2 style="margin-top:20px">🧩 Memory Match</h2>
       <p class="muted">Select two cards that belong to the same pair.</p>
 
       <div class="game-stats">
-        <div class="game-stat"><small>PAIRS</small><strong id="memoryPairs">0/${memoryState.cards.length/2}</strong></div>
-        <div class="game-stat"><small>MOVES</small><strong id="memoryMoves">0</strong></div>
-        <div class="game-stat"><small>SCORE</small><strong id="memoryScore">0</strong></div>
-        <div class="game-stat"><small>XP</small><strong id="memoryXP">0</strong></div>
+        <div class="game-stat">
+          <small>PAIRS</small>
+          <strong id="memoryPairs">0/${memoryState.cards.length / 2}</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>MOVES</small>
+          <strong id="memoryMoves">0</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>SCORE</small>
+          <strong id="memoryScore">0</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>XP</small>
+          <strong id="memoryXP">0</strong>
+        </div>
       </div>
 
       <div class="match-grid" id="memoryBoard">
         ${memoryState.cards.map(card => `
-          <button class="match-card" data-memory="${card.id}">?</button>
+          <button class="match-card" data-memory="${card.id}">
+            ?
+          </button>
         `).join("")}
       </div>
-      <div id="memoryFeedback" class="muted">Find all matching pairs!</div>
+
+      <div id="memoryFeedback" class="muted">
+        Find all matching pairs!
+      </div>
     </div>`;
 }
 
 dynamicPage.addEventListener("click", event => {
-  if (event.target.closest("[data-back-games]")) showPage("games");
+  if (event.target.closest("[data-back-games]")) {
+    showPage("games");
+    return;
+  }
 
   const card = event.target.closest("[data-memory]");
+
   if (!card || memoryState.locked || memoryState.finished) return;
 
   const id = Number(card.dataset.memory);
+
   const selectedCard = memoryState.cards.find(item => item.id === id);
 
-  if (!selectedCard || memoryState.selected.includes(id) || memoryState.matched.includes(selectedCard.pair)) return;
+  if (
+    !selectedCard ||
+    memoryState.selected.includes(id) ||
+    memoryState.matched.includes(selectedCard.pair)
+  ) return;
 
   memoryState.selected.push(id);
+
   card.textContent = selectedCard.text;
   card.classList.add("selected");
 
   if (memoryState.selected.length === 2) {
     memoryState.moves++;
+
     const [firstId, secondId] = memoryState.selected;
+
     const first = memoryState.cards.find(item => item.id === firstId);
     const second = memoryState.cards.find(item => item.id === secondId);
 
@@ -483,50 +744,76 @@ dynamicPage.addEventListener("click", event => {
       memoryState.score += 10;
       memoryState.xp += 5;
       memoryState.selected = [];
+
       renderMemoryBoardUpdate();
 
-      if (memoryState.matched.length === memoryState.cards.length / 2) finishMemory();
+      if (memoryState.matched.length === memoryState.cards.length / 2) {
+        finishMemory();
+      }
     } else {
       memoryState.locked = true;
+
       setTimeout(() => {
         memoryState.selected.forEach(cardId => {
-          const element = dynamicPage.querySelector(`[data-memory="${cardId}"]`);
+          const element = dynamicPage.querySelector(
+            `[data-memory="${cardId}"]`
+          );
+
           if (element) {
             element.textContent = "?";
             element.classList.remove("selected");
           }
         });
+
         memoryState.selected = [];
         memoryState.locked = false;
       }, 700);
     }
   }
+
   renderMemoryStats();
 });
 
 function renderMemoryBoardUpdate() {
   memoryState.matched.forEach(pair => {
-    memoryState.cards.filter(card => card.pair === pair).forEach(card => {
-      const element = dynamicPage.querySelector(`[data-memory="${card.id}"]`);
-      if (element) {
-        element.textContent = card.text;
-        element.classList.add("matched");
-      }
-    });
+    memoryState.cards
+      .filter(card => card.pair === pair)
+      .forEach(card => {
+        const element = dynamicPage.querySelector(
+          `[data-memory="${card.id}"]`
+        );
+
+        if (element) {
+          element.textContent = card.text;
+          element.classList.add("matched");
+        }
+      });
   });
 }
 
 function renderMemoryStats() {
   if (!$("memoryMoves")) return;
-  $("memoryPairs").textContent = memoryState.matched.length + "/" + memoryState.cards.length/2;
+
+  $("memoryPairs").textContent =
+    memoryState.matched.length + "/" + memoryState.cards.length / 2;
+
   $("memoryMoves").textContent = memoryState.moves;
   $("memoryScore").textContent = memoryState.score;
   $("memoryXP").textContent = memoryState.xp;
 }
 
 function finishMemory() {
+  if (memoryState.finished) return;
+
   memoryState.finished = true;
-  recordGame("Memory Match", memoryState.score, memoryState.xp, memoryState.difficulty);
+
+  recordGame(
+    "Memory Match",
+    memoryState.score,
+    memoryState.xp,
+    memoryState.difficulty
+  );
+
   $("memoryFeedback").innerHTML = `
     <div class="result-card">
       <div class="result-icon">🏆</div>
@@ -534,89 +821,151 @@ function finishMemory() {
       <p>You matched all the pairs.</p>
       <div class="result-score">${memoryState.score} POINTS</div>
       <p>+${memoryState.xp} XP earned</p>
-      <button class="primary-button" data-back-games>BACK TO GAME CENTER</button>
+      <button class="primary-button" data-back-games>
+        BACK TO GAME CENTER
+      </button>
     </div>`;
 }
 
-/* SORTING RUSH */
+/* ==========================================
+   SORTING RUSH
+========================================== */
 
 const sortingQuestions = [
-  {text:"Membuat barang atau jasa",category:"Produksi"},
-  {text:"Menyalurkan barang kepada konsumen",category:"Distribusi"},
-  {text:"Menggunakan barang untuk memenuhi kebutuhan",category:"Konsumsi"},
-  {text:"Menyisihkan sebagian pendapatan",category:"Keuangan"},
-  {text:"Membeli barang untuk dijual kembali",category:"Distribusi"},
-  {text:"Mengolah bahan baku menjadi produk",category:"Produksi"},
-  {text:"Membuat anggaran pengeluaran",category:"Keuangan"},
-  {text:"Memakai jasa transportasi",category:"Konsumsi"},
-  {text:"Mengirim barang ke toko",category:"Distribusi"},
-  {text:"Membuat roti untuk dijual",category:"Produksi"}
+  { text: "Membuat barang atau jasa", category: "Produksi" },
+  { text: "Menyalurkan barang kepada konsumen", category: "Distribusi" },
+  { text: "Menggunakan barang untuk memenuhi kebutuhan", category: "Konsumsi" },
+  { text: "Menyisihkan sebagian pendapatan", category: "Keuangan" },
+  { text: "Membeli barang untuk dijual kembali", category: "Distribusi" },
+  { text: "Mengolah bahan baku menjadi produk", category: "Produksi" },
+  { text: "Membuat anggaran pengeluaran", category: "Keuangan" },
+  { text: "Memakai jasa transportasi", category: "Konsumsi" },
+  { text: "Mengirim barang ke toko", category: "Distribusi" },
+  { text: "Membuat roti untuk dijual", category: "Produksi" }
 ];
 
 let sortingState = {};
 
 function startSorting(difficulty) {
   const count = difficultySettings[difficulty].count;
-  const questions = sortingQuestions.slice(0,count).sort(() => Math.random()-.5);
+
+  const questions = sortingQuestions
+    .slice(0, count)
+    .sort(() => Math.random() - 0.5);
 
   sortingState = {
-    questions,index:0,score:0,xp:0,lives:difficultySettings[difficulty].lives,
-    difficulty,answers:[]
+    questions,
+    index: 0,
+    score: 0,
+    xp: 0,
+    lives: difficultySettings[difficulty].lives,
+    difficulty,
+    finished: false
   };
+
   renderSorting();
 }
 
 function renderSorting() {
   const item = sortingState.questions[sortingState.index];
+
   if (!item) return finishSorting();
 
   dynamicPage.innerHTML = `
     <div class="game-panel">
-      <button class="secondary-button" data-back-games>← Game Center</button>
+      <button class="secondary-button" data-back-games>
+        ← Game Center
+      </button>
+
       <h2 style="margin-top:20px">⚡ Sorting Rush</h2>
-      <p class="muted">Choose the correct category for each economic activity.</p>
+      <p class="muted">
+        Choose the correct category for each economic activity.
+      </p>
+
       <div class="game-stats">
-        <div class="game-stat"><small>QUESTION</small><strong>${sortingState.index+1}/${sortingState.questions.length}</strong></div>
-        <div class="game-stat"><small>LIVES</small><strong>${"❤️".repeat(sortingState.lives)}</strong></div>
-        <div class="game-stat"><small>SCORE</small><strong>${sortingState.score}</strong></div>
-        <div class="game-stat"><small>XP</small><strong>${sortingState.xp}</strong></div>
+        <div class="game-stat">
+          <small>QUESTION</small>
+          <strong>${sortingState.index + 1}/${sortingState.questions.length}</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>LIVES</small>
+          <strong>${"❤️".repeat(sortingState.lives)}</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>SCORE</small>
+          <strong>${sortingState.score}</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>XP</small>
+          <strong>${sortingState.xp}</strong>
+        </div>
       </div>
-      <div class="question-card"><p class="section-label">SORT THIS ACTIVITY</p><h3>${item.text}</h3></div>
+
+      <div class="question-card">
+        <p class="section-label">SORT THIS ACTIVITY</p>
+        <h3>${item.text}</h3>
+      </div>
+
       <div class="answer-grid">
-        ${["Produksi","Distribusi","Konsumsi","Keuangan"].map(category => `
-          <button class="answer-option" data-sort="${category}">${category}</button>
+        ${["Produksi", "Distribusi", "Konsumsi", "Keuangan"].map(category => `
+          <button class="answer-option" data-sort="${category}">
+            ${category}
+          </button>
         `).join("")}
       </div>
+
       <div id="sortingFeedback"></div>
     </div>`;
 }
 
 dynamicPage.addEventListener("click", event => {
   const answer = event.target.closest("[data-sort]");
-  if (!answer || sortingState.index === undefined) return;
+
+  if (!answer || sortingState.finished) return;
   if (answer.disabled) return;
 
   const item = sortingState.questions[sortingState.index];
+
+  if (!item) return;
+
   const correct = answer.dataset.sort === item.category;
 
   dynamicPage.querySelectorAll("[data-sort]").forEach(button => {
     button.disabled = true;
-    if (button.dataset.sort === item.category) button.classList.add("correct");
+
+    if (button.dataset.sort === item.category) {
+      button.classList.add("correct");
+    }
   });
 
   if (correct) {
     sortingState.score += 10;
     sortingState.xp += difficultySettings[sortingState.difficulty].xp;
-    $("sortingFeedback").innerHTML = '<div class="feedback good">Correct! Great job!</div>';
+
+    $("sortingFeedback").innerHTML =
+      '<div class="feedback good">Correct! Great job!</div>';
   } else {
     sortingState.lives--;
     answer.classList.add("wrong");
-    $("sortingFeedback").innerHTML = `<div class="feedback bad">Not quite! Correct answer: ${item.category}.</div>`;
+
+    $("sortingFeedback").innerHTML = `
+      <div class="feedback bad">
+        Not quite! Correct answer: ${item.category}.
+      </div>`;
   }
 
   setTimeout(() => {
+    if (sortingState.finished) return;
+
     sortingState.index++;
-    if (sortingState.lives <= 0 || sortingState.index >= sortingState.questions.length) {
+
+    if (
+      sortingState.lives <= 0 ||
+      sortingState.index >= sortingState.questions.length
+    ) {
       finishSorting();
     } else {
       renderSorting();
@@ -625,61 +974,93 @@ dynamicPage.addEventListener("click", event => {
 });
 
 function finishSorting() {
+  if (sortingState.finished) return;
+
+  sortingState.finished = true;
+
   const xp = sortingState.xp || 0;
   const score = sortingState.score || 0;
-  recordGame("Sorting Rush", score, xp, sortingState.difficulty || "easy");
+
+  recordGame(
+    "Sorting Rush",
+    score,
+    xp,
+    sortingState.difficulty || "easy"
+  );
 
   dynamicPage.innerHTML = `
     <div class="result-card">
       <div class="result-icon">⚡</div>
       <h2>Sorting Complete!</h2>
-      <p class="muted">Your classification challenge is finished.</p>
+      <p class="muted">
+        Your classification challenge is finished.
+      </p>
       <div class="result-score">${score} POINTS</div>
       <p>+${xp} XP earned</p>
-      <button class="primary-button" data-back-games>BACK TO GAME CENTER</button>
+      <button class="primary-button" data-back-games>
+        BACK TO GAME CENTER
+      </button>
     </div>`;
 }
 
-/* WORD SCRAMBLE */
+/* ==========================================
+   WORD SCRAMBLE
+========================================== */
 
 const wordQuestions = [
-  {word:"EKONOMI",hint:"Ilmu yang mempelajari pilihan manusia."},
-  {word:"PRODUKSI",hint:"Kegiatan menghasilkan barang atau jasa."},
-  {word:"INFLASI",hint:"Kenaikan harga secara umum."},
-  {word:"KONSUMSI",hint:"Kegiatan menggunakan barang atau jasa."},
-  {word:"DISTRIBUSI",hint:"Kegiatan menyalurkan barang."},
-  {word:"KELANGKAAN",hint:"Kondisi terbatasnya sumber daya."},
-  {word:"TABUNGAN",hint:"Uang yang disimpan untuk masa depan."},
-  {word:"INVESTASI",hint:"Penanaman modal."},
-  {word:"KOPERASI",hint:"Badan usaha berasaskan kekeluargaan."},
-  {word:"PAJAK",hint:"Kontribusi wajib kepada negara."}
+  { word: "EKONOMI", hint: "Ilmu yang mempelajari pilihan manusia." },
+  { word: "PRODUKSI", hint: "Kegiatan menghasilkan barang atau jasa." },
+  { word: "INFLASI", hint: "Kenaikan harga secara umum." },
+  { word: "KONSUMSI", hint: "Kegiatan menggunakan barang atau jasa." },
+  { word: "DISTRIBUSI", hint: "Kegiatan menyalurkan barang." },
+  { word: "KELANGKAAN", hint: "Kondisi terbatasnya sumber daya." },
+  { word: "TABUNGAN", hint: "Uang yang disimpan untuk masa depan." },
+  { word: "INVESTASI", hint: "Penanaman modal." },
+  { word: "KOPERASI", hint: "Badan usaha berasaskan kekeluargaan." },
+  { word: "PAJAK", hint: "Kontribusi wajib kepada negara." }
 ];
 
 let wordState = {};
 
 function scramble(word) {
   let result = word.split("");
-  for (let i=result.length-1;i>0;i--) {
-    const j=Math.floor(Math.random()*(i+1));
-    [result[i],result[j]]=[result[j],result[i]];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
   }
-  if(result.join("")===word) result.reverse();
+
+  if (result.join("") === word) {
+    result.reverse();
+  }
+
   return result.join("");
 }
 
 function startWord(difficulty) {
   const count = difficultySettings[difficulty].count;
-  const questions = wordQuestions.slice(0,count).sort(()=>Math.random()-.5);
+
+  const questions = wordQuestions
+    .slice(0, count)
+    .sort(() => Math.random() - 0.5);
 
   wordState = {
-    questions,index:0,score:0,xp:0,lives:difficultySettings[difficulty].lives,
-    difficulty,answered:false
+    questions,
+    index: 0,
+    score: 0,
+    xp: 0,
+    lives: difficultySettings[difficulty].lives,
+    difficulty,
+    answered: false,
+    finished: false
   };
+
   renderWord();
 }
 
 function renderWord() {
   const item = wordState.questions[wordState.index];
+
   if (!item) return finishWord();
 
   wordState.scrambled = scramble(item.word);
@@ -687,22 +1068,54 @@ function renderWord() {
 
   dynamicPage.innerHTML = `
     <div class="game-panel">
-      <button class="secondary-button" data-back-games>← Game Center</button>
+      <button class="secondary-button" data-back-games>
+        ← Game Center
+      </button>
+
       <h2 style="margin-top:20px">🔤 Word Scramble</h2>
-      <p class="muted">Unscramble the letters to discover the economics word.</p>
+      <p class="muted">
+        Unscramble the letters to discover the economics word.
+      </p>
+
       <div class="game-stats">
-        <div class="game-stat"><small>QUESTION</small><strong>${wordState.index+1}/${wordState.questions.length}</strong></div>
-        <div class="game-stat"><small>LIVES</small><strong>${"❤️".repeat(wordState.lives)}</strong></div>
-        <div class="game-stat"><small>SCORE</small><strong>${wordState.score}</strong></div>
-        <div class="game-stat"><small>XP</small><strong>${wordState.xp}</strong></div>
+        <div class="game-stat">
+          <small>QUESTION</small>
+          <strong>${wordState.index + 1}/${wordState.questions.length}</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>LIVES</small>
+          <strong>${"❤️".repeat(wordState.lives)}</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>SCORE</small>
+          <strong>${wordState.score}</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>XP</small>
+          <strong>${wordState.xp}</strong>
+        </div>
       </div>
+
       <div class="question-card">
         <p class="section-label">SCRAMBLED WORD</p>
         <div class="word-display">${wordState.scrambled}</div>
         <p class="muted">Hint: ${item.hint}</p>
       </div>
-      <input id="wordAnswer" class="game-input" placeholder="Type your answer..." autocomplete="off">
-      <button class="primary-button" id="submitWord">SUBMIT ANSWER →</button>
+
+      <input
+        id="wordAnswer"
+        class="game-input"
+        placeholder="Type your answer..."
+        autocomplete="off"
+      >
+
+      <button class="primary-button" id="submitWord">
+        SUBMIT ANSWER →
+      </button>
+
       <div id="wordFeedback"></div>
     </div>`;
 
@@ -710,23 +1123,33 @@ function renderWord() {
 }
 
 dynamicPage.addEventListener("click", event => {
-  if (!event.target.closest("#submitWord")) return;
-  submitWordAnswer();
+  if (event.target.closest("#submitWord")) {
+    submitWordAnswer();
+  }
 });
 
 dynamicPage.addEventListener("keydown", event => {
-  if (event.key === "Enter" && event.target.id === "wordAnswer") submitWordAnswer();
+  if (
+    event.key === "Enter" &&
+    event.target.id === "wordAnswer"
+  ) {
+    submitWordAnswer();
+  }
 });
 
 function submitWordAnswer() {
-  if (wordState.answered) return;
+  if (wordState.answered || wordState.finished) return;
+
   const answer = $("wordAnswer").value.trim().toUpperCase();
+
   if (!answer) {
-    $("wordFeedback").innerHTML = '<div class="feedback bad">Enter your answer first.</div>';
+    $("wordFeedback").innerHTML =
+      '<div class="feedback bad">Enter your answer first.</div>';
     return;
   }
 
   wordState.answered = true;
+
   const item = wordState.questions[wordState.index];
   const correct = answer === item.word;
 
@@ -736,23 +1159,48 @@ function submitWordAnswer() {
   if (correct) {
     wordState.score += 10;
     wordState.xp += difficultySettings[wordState.difficulty].xp;
-    $("wordFeedback").innerHTML = '<div class="feedback good">Excellent! Correct answer.</div>';
+
+    $("wordFeedback").innerHTML =
+      '<div class="feedback good">Excellent! Correct answer.</div>';
   } else {
     wordState.lives--;
-    $("wordFeedback").innerHTML = `<div class="feedback bad">The correct word was ${item.word}.</div>`;
+
+    $("wordFeedback").innerHTML = `
+      <div class="feedback bad">
+        The correct word was ${item.word}.
+      </div>`;
   }
 
   setTimeout(() => {
+    if (wordState.finished) return;
+
     wordState.index++;
-    if (wordState.lives <= 0 || wordState.index >= wordState.questions.length) finishWord();
-    else renderWord();
+
+    if (
+      wordState.lives <= 0 ||
+      wordState.index >= wordState.questions.length
+    ) {
+      finishWord();
+    } else {
+      renderWord();
+    }
   }, 900);
 }
 
 function finishWord() {
+  if (wordState.finished) return;
+
+  wordState.finished = true;
+
   const score = wordState.score || 0;
   const xp = wordState.xp || 0;
-  recordGame("Word Scramble", score, xp, wordState.difficulty || "easy");
+
+  recordGame(
+    "Word Scramble",
+    score,
+    xp,
+    wordState.difficulty || "easy"
+  );
 
   dynamicPage.innerHTML = `
     <div class="result-card">
@@ -760,23 +1208,87 @@ function finishWord() {
       <h2>Word Challenge Complete!</h2>
       <div class="result-score">${score} POINTS</div>
       <p>+${xp} XP earned</p>
-      <button class="primary-button" data-back-games>BACK TO GAME CENTER</button>
+      <button class="primary-button" data-back-games>
+        BACK TO GAME CENTER
+      </button>
     </div>`;
 }
 
-/* QUIZ ARENA */
+/* ==========================================
+   QUIZ ARENA
+========================================== */
 
 const quizQuestions = [
-  {q:"Ilmu ekonomi mempelajari tentang...",a:["Cara memenuhi kebutuhan dengan sumber daya terbatas","Cara mencetak uang","Cara membuat semua barang gratis","Cara menghilangkan kebutuhan"],c:0,e:"Ilmu ekonomi mempelajari pilihan dalam menggunakan sumber daya yang terbatas."},
-  {q:"Kondisi ketika kebutuhan tidak terbatas sedangkan sumber daya terbatas disebut...",a:["Inflasi","Kelangkaan","Distribusi","Produksi"],c:1,e:"Kelangkaan mendorong manusia menentukan prioritas."},
-  {q:"Kegiatan menghasilkan barang atau jasa disebut...",a:["Konsumsi","Distribusi","Produksi","Investasi"],c:2,e:"Produksi adalah kegiatan menghasilkan atau menambah nilai guna barang dan jasa."},
-  {q:"Kegiatan menyalurkan barang dari produsen kepada konsumen disebut...",a:["Distribusi","Konsumsi","Produksi","Tabungan"],c:0,e:"Distribusi menyalurkan barang dan jasa."},
-  {q:"Biaya peluang adalah...",a:["Semua biaya produksi","Alternatif terbaik yang dikorbankan","Harga barang","Pajak yang dibayar"],c:1,e:"Biaya peluang merupakan nilai alternatif terbaik yang dilepaskan."},
-  {q:"Kenaikan harga barang secara umum dan terus-menerus disebut...",a:["Deflasi","Kelangkaan","Inflasi","Konsumsi"],c:2,e:"Inflasi adalah kenaikan harga umum dan berkelanjutan."},
-  {q:"Pihak yang menggunakan barang dan jasa untuk memenuhi kebutuhan disebut...",a:["Produsen","Distributor","Konsumen","Investor"],c:2,e:"Konsumen menggunakan barang atau jasa."},
-  {q:"Bagian pendapatan yang tidak digunakan untuk konsumsi dapat disebut...",a:["Tabungan","Inflasi","Pajak","Produksi"],c:0,e:"Tabungan adalah bagian pendapatan yang disimpan."},
-  {q:"Pajak merupakan salah satu sumber penerimaan...",a:["Rumah tangga","Negara","Konsumen","Pedagang"],c:1,e:"Pajak menjadi salah satu sumber penerimaan negara."},
-  {q:"Badan usaha yang berasaskan kekeluargaan adalah...",a:["Perseroan","Koperasi","Firma","CV"],c:1,e:"Koperasi berasaskan kekeluargaan dan gotong royong."}
+  {
+    q: "Ilmu ekonomi mempelajari tentang...",
+    a: [
+      "Cara memenuhi kebutuhan dengan sumber daya terbatas",
+      "Cara mencetak uang",
+      "Cara membuat semua barang gratis",
+      "Cara menghilangkan kebutuhan"
+    ],
+    c: 0,
+    e: "Ilmu ekonomi mempelajari pilihan dalam menggunakan sumber daya yang terbatas."
+  },
+  {
+    q: "Kondisi ketika kebutuhan tidak terbatas sedangkan sumber daya terbatas disebut...",
+    a: ["Inflasi", "Kelangkaan", "Distribusi", "Produksi"],
+    c: 1,
+    e: "Kelangkaan mendorong manusia menentukan prioritas."
+  },
+  {
+    q: "Kegiatan menghasilkan barang atau jasa disebut...",
+    a: ["Konsumsi", "Distribusi", "Produksi", "Investasi"],
+    c: 2,
+    e: "Produksi adalah kegiatan menghasilkan atau menambah nilai guna barang dan jasa."
+  },
+  {
+    q: "Kegiatan menyalurkan barang dari produsen kepada konsumen disebut...",
+    a: ["Distribusi", "Konsumsi", "Produksi", "Tabungan"],
+    c: 0,
+    e: "Distribusi menyalurkan barang dan jasa."
+  },
+  {
+    q: "Biaya peluang adalah...",
+    a: [
+      "Semua biaya produksi",
+      "Alternatif terbaik yang dikorbankan",
+      "Harga barang",
+      "Pajak yang dibayar"
+    ],
+    c: 1,
+    e: "Biaya peluang merupakan nilai alternatif terbaik yang dilepaskan."
+  },
+  {
+    q: "Kenaikan harga barang secara umum dan terus-menerus disebut...",
+    a: ["Deflasi", "Kelangkaan", "Inflasi", "Konsumsi"],
+    c: 2,
+    e: "Inflasi adalah kenaikan harga umum dan berkelanjutan."
+  },
+  {
+    q: "Pihak yang menggunakan barang dan jasa untuk memenuhi kebutuhan disebut...",
+    a: ["Produsen", "Distributor", "Konsumen", "Investor"],
+    c: 2,
+    e: "Konsumen menggunakan barang atau jasa."
+  },
+  {
+    q: "Bagian pendapatan yang tidak digunakan untuk konsumsi dapat disebut...",
+    a: ["Tabungan", "Inflasi", "Pajak", "Produksi"],
+    c: 0,
+    e: "Tabungan adalah bagian pendapatan yang disimpan."
+  },
+  {
+    q: "Pajak merupakan salah satu sumber penerimaan...",
+    a: ["Rumah tangga", "Negara", "Konsumen", "Pedagang"],
+    c: 1,
+    e: "Pajak menjadi salah satu sumber penerimaan negara."
+  },
+  {
+    q: "Badan usaha yang berasaskan kekeluargaan adalah...",
+    a: ["Perseroan", "Koperasi", "Firma", "CV"],
+    c: 1,
+    e: "Koperasi berasaskan kekeluargaan dan gotong royong."
+  }
 ];
 
 let quizState = {};
@@ -786,20 +1298,33 @@ function renderQuizSetup() {
     <div class="page-heading">
       <p class="section-label">KNOWLEDGE CHALLENGE</p>
       <h2>⚡ Quiz Arena</h2>
-      <p class="muted">Test your economics knowledge and earn XP.</p>
+      <p class="muted">
+        Test your economics knowledge and earn XP.
+      </p>
     </div>
+
     <div class="game-panel">
       <h3>Select Difficulty</h3>
+
       <div class="game-toolbar">
         <select id="quizDifficulty">
           <option value="easy">Easy</option>
           <option value="medium">Medium</option>
           <option value="hard">Hard</option>
         </select>
-        <button class="primary-button" id="startQuizButton">START QUIZ →</button>
+
+        <button class="primary-button" id="startQuizButton">
+          START QUIZ →
+        </button>
       </div>
-      <p class="muted">Easy: 25 seconds · Medium: 18 seconds · Hard: 12 seconds per question.</p>
-      <p class="muted">You have limited lives. Correct answers earn points and XP.</p>
+
+      <p class="muted">
+        Easy: 25 seconds · Medium: 18 seconds · Hard: 12 seconds per question.
+      </p>
+
+      <p class="muted">
+        You have limited lives. Correct answers earn points and XP.
+      </p>
     </div>`;
 }
 
@@ -811,18 +1336,32 @@ dynamicPage.addEventListener("click", event => {
 
 function startQuiz(difficulty) {
   const settings = difficultySettings[difficulty];
-  const questions = [...quizQuestions].sort(()=>Math.random()-.5).slice(0,settings.count);
+
+  const questions = [...quizQuestions]
+    .sort(() => Math.random() - 0.5)
+    .slice(0, settings.count);
 
   quizState = {
-    questions,index:0,score:0,xp:0,lives:settings.lives,
-    time:settings.time,difficulty,answered:false,correct:0
+    questions,
+    index: 0,
+    score: 0,
+    xp: 0,
+    lives: settings.lives,
+    time: settings.time,
+    difficulty,
+    answered: false,
+    correct: 0,
+    finished: false
   };
+
   renderQuizQuestion();
 }
 
 function renderQuizQuestion() {
   clearInterval(activeTimer);
+
   const question = quizState.questions[quizState.index];
+
   if (!question) return finishQuiz();
 
   quizState.time = difficultySettings[quizState.difficulty].time;
@@ -830,47 +1369,104 @@ function renderQuizQuestion() {
 
   dynamicPage.innerHTML = `
     <div class="game-panel">
-      <button class="secondary-button" data-back-games>← Exit Quiz</button>
+      <button class="secondary-button" data-back-games>
+        ← Exit Quiz
+      </button>
+
       <h2 style="margin-top:20px">⚡ Quiz Arena</h2>
+
       <div class="game-stats">
-        <div class="game-stat"><small>QUESTION</small><strong>${quizState.index+1}/${quizState.questions.length}</strong></div>
-        <div class="game-stat"><small>LIVES</small><strong>${"❤️".repeat(quizState.lives)}</strong></div>
-        <div class="game-stat"><small>SCORE</small><strong>${quizState.score}</strong></div>
-        <div class="game-stat"><small>TIME</small><strong id="quizTime">${quizState.time}s</strong></div>
+        <div class="game-stat">
+          <small>QUESTION</small>
+          <strong>${quizState.index + 1}/${quizState.questions.length}</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>LIVES</small>
+          <strong>${"❤️".repeat(quizState.lives)}</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>SCORE</small>
+          <strong>${quizState.score}</strong>
+        </div>
+
+        <div class="game-stat">
+          <small>TIME</small>
+          <strong id="quizTime">${quizState.time}s</strong>
+        </div>
       </div>
-      <div class="timer-track"><div id="quizTimerBar" style="width:100%"></div></div>
-      <div class="question-card"><p class="section-label">QUESTION ${quizState.index+1}</p><h3>${question.q}</h3></div>
+
+      <div class="timer-track">
+        <div id="quizTimerBar" style="width:100%"></div>
+      </div>
+
+      <div class="question-card">
+        <p class="section-label">
+          QUESTION ${quizState.index + 1}
+        </p>
+        <h3>${question.q}</h3>
+      </div>
+
       <div class="answer-grid">
-        ${question.a.map((answer,index)=>`
-          <button class="answer-option" data-answer="${index}">${String.fromCharCode(65+index)}. ${answer}</button>
+        ${question.a.map((answer, index) => `
+          <button class="answer-option" data-answer="${index}">
+            ${String.fromCharCode(65 + index)}. ${answer}
+          </button>
         `).join("")}
       </div>
+
       <div id="quizFeedback"></div>
-      <button id="nextQuizQuestion" class="primary-button hidden">NEXT QUESTION →</button>
+
+      <button id="nextQuizQuestion" class="primary-button hidden">
+        NEXT QUESTION →
+      </button>
     </div>`;
 
   activeTimer = setInterval(() => {
     quizState.time--;
-    if ($("quizTime")) $("quizTime").textContent = quizState.time + "s";
-    if ($("quizTimerBar")) $("quizTimerBar").style.width = (quizState.time / difficultySettings[quizState.difficulty].time * 100) + "%";
 
-    if (quizState.time <= 0) answerQuiz(-1);
-  },1000);
+    if ($("quizTime")) {
+      $("quizTime").textContent = quizState.time + "s";
+    }
+
+    if ($("quizTimerBar")) {
+      $("quizTimerBar").style.width =
+        (quizState.time / difficultySettings[quizState.difficulty].time * 100) + "%";
+    }
+
+    if (quizState.time <= 0) {
+      answerQuiz(-1);
+    }
+  }, 1000);
 }
 
 dynamicPage.addEventListener("click", event => {
   const answer = event.target.closest("[data-answer]");
-  if (answer) answerQuiz(Number(answer.dataset.answer));
+
+  if (answer) {
+    answerQuiz(Number(answer.dataset.answer));
+  }
+
   if (event.target.closest("#nextQuizQuestion")) {
     quizState.index++;
-    if (quizState.lives <= 0 || quizState.index >= quizState.questions.length) finishQuiz();
-    else renderQuizQuestion();
+
+    if (
+      quizState.lives <= 0 ||
+      quizState.index >= quizState.questions.length
+    ) {
+      finishQuiz();
+    } else {
+      renderQuizQuestion();
+    }
   }
 });
 
 function answerQuiz(selected) {
-  if (quizState.answered) return;
+  if (quizState.answered || quizState.finished) return;
+
   quizState.answered = true;
+
   clearInterval(activeTimer);
 
   const question = quizState.questions[quizState.index];
@@ -878,122 +1474,267 @@ function answerQuiz(selected) {
 
   dynamicPage.querySelectorAll("[data-answer]").forEach(button => {
     button.disabled = true;
+
     const index = Number(button.dataset.answer);
-    if (index === question.c) button.classList.add("correct");
-    if (index === selected && !correct) button.classList.add("wrong");
+
+    if (index === question.c) {
+      button.classList.add("correct");
+    }
+
+    if (index === selected && !correct) {
+      button.classList.add("wrong");
+    }
   });
 
   if (correct) {
     quizState.score += 10;
     quizState.xp += difficultySettings[quizState.difficulty].xp;
     quizState.correct++;
-    $("quizFeedback").innerHTML = `<div class="feedback good">Correct! ${question.e}</div>`;
+
+    $("quizFeedback").innerHTML = `
+      <div class="feedback good">
+        Correct! ${question.e}
+      </div>`;
   } else {
     quizState.lives--;
-    $("quizFeedback").innerHTML = `<div class="feedback bad">${selected === -1 ? "Time is up!" : "Incorrect answer."} ${question.e}</div>`;
+
+    $("quizFeedback").innerHTML = `
+      <div class="feedback bad">
+        ${selected === -1 ? "Time is up!" : "Incorrect answer."}
+        ${question.e}
+      </div>`;
   }
 
   $("nextQuizQuestion").classList.remove("hidden");
-  $("nextQuizQuestion").textContent = quizState.index === quizState.questions.length-1 || quizState.lives <= 0 ? "VIEW RESULT →" : "NEXT QUESTION →";
+
+  $("nextQuizQuestion").textContent =
+    quizState.index === quizState.questions.length - 1 ||
+    quizState.lives <= 0
+      ? "VIEW RESULT →"
+      : "NEXT QUESTION →";
 }
 
 function finishQuiz() {
+  if (quizState.finished) return;
+
+  quizState.finished = true;
+
   clearInterval(activeTimer);
+
   const score = quizState.score || 0;
   const xp = quizState.xp || 0;
-  recordGame("Quiz Arena",score,xp,quizState.difficulty || "easy");
+
+  recordGame(
+    "Quiz Arena",
+    score,
+    xp,
+    quizState.difficulty || "easy"
+  );
 
   dynamicPage.innerHTML = `
     <div class="result-card">
       <div class="result-icon">🏆</div>
       <h2>Quiz Completed!</h2>
-      <p class="muted">You answered ${quizState.correct || 0} questions correctly.</p>
+      <p class="muted">
+        You answered ${quizState.correct || 0} questions correctly.
+      </p>
       <div class="result-score">${score} POINTS</div>
       <p>+${xp} XP earned</p>
-      <button class="primary-button" data-back-games>BACK TO GAME CENTER</button>
+      <button class="primary-button" data-back-games>
+        BACK TO GAME CENTER
+      </button>
     </div>`;
 }
 
-/* LEADERBOARD */
+/* ==========================================
+   LEADERBOARD - ALL PLAYERS
+========================================== */
 
 function renderLeaderboard() {
-  const players = Object.values(getPlayers()).sort((a,b)=>b.score-a.score || b.xp-a.xp);
+  const players = Object.values(getPlayers()).sort((a, b) => {
+    if (b.score !== a.score) {
+      return b.score - a.score;
+    }
+
+    return b.xp - a.xp;
+  });
 
   dynamicPage.innerHTML = `
     <div class="page-heading">
-      <p class="section-label">TOP EXPLORERS</p>
+      <p class="section-label">ALL EXPLORERS</p>
       <h2>🏆 Leaderboard</h2>
-      <p class="muted">See the highest scores recorded in this browser.</p>
+      <p class="muted">
+        All players ranked by their total scores.
+      </p>
     </div>
+
     <div class="content-card table-wrap">
       ${players.length ? `
         <table>
-          <thead><tr><th>RANK</th><th>PLAYER</th><th>LEVEL</th><th>XP</th><th>SCORE</th></tr></thead>
-          <tbody>${players.map((p,i)=>`
+          <thead>
             <tr>
-              <td>${i===0?"🥇":i===1?"🥈":i===2?"🥉":i+1}</td>
-              <td>${escapeHTML(p.name)}</td>
-              <td>${p.level}</td>
-              <td>${p.xp}</td>
-              <td>${p.score}</td>
-            </tr>`).join("")}</tbody>
-        </table>` : '<p class="empty-state">No player records yet. Complete a game to appear here!</p>'}
+              <th>RANK</th>
+              <th>PLAYER</th>
+              <th>LEVEL</th>
+              <th>XP</th>
+              <th>SCORE</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${players.map((p, i) => `
+              <tr>
+                <td>
+                  ${i === 0 ? "🥇" :
+                    i === 1 ? "🥈" :
+                    i === 2 ? "🥉" : i + 1}
+                </td>
+                <td>${escapeHTML(p.name)}</td>
+                <td>${p.level || 1}</td>
+                <td>${p.xp || 0}</td>
+                <td>${p.score || 0}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      ` : `
+        <p class="empty-state">
+          No player records yet. Complete a game to appear here!
+        </p>
+      `}
     </div>`;
 }
 
-/* ACHIEVEMENTS */
+/* ==========================================
+   ACHIEVEMENT COLLECTION
+========================================== */
 
 function renderAchievements() {
   const unlocked = getAchievements();
 
+  const total = achievementList.length;
+
+  const collected = achievementList.filter(item => {
+    return !!unlocked[currentUser + "_" + item.id];
+  }).length;
+
   dynamicPage.innerHTML = `
     <div class="page-heading">
       <p class="section-label">YOUR COLLECTION</p>
-      <h2>🏅 Achievements</h2>
-      <p class="muted">Unlock badges as you progress through your journey.</p>
+      <h2>🏅 Achievement Collection</h2>
+      <p class="muted">
+        Unlock badges as you progress through your journey.
+      </p>
     </div>
+
+    <div class="content-card achievement-progress">
+      <div class="achievement-progress-info">
+        <strong>YOUR COLLECTION PROGRESS</strong>
+        <strong>${collected}/${total}</strong>
+      </div>
+
+      <div class="achievement-progress-track">
+        <div
+          class="achievement-progress-fill"
+          style="width:${collected / total * 100}%"
+        ></div>
+      </div>
+
+      <p class="muted">
+        ${total - collected} more badges waiting to be unlocked.
+      </p>
+    </div>
+
     <div class="achievement-grid">
       ${achievementList.map(item => {
-        const isUnlocked = !!unlocked[currentUser+"_"+item.id];
+        const data = unlocked[currentUser + "_" + item.id];
+        const isUnlocked = !!data;
+
+        const earnedDate =
+          typeof data === "object" && data.date
+            ? data.date
+            : "Previously unlocked";
+
         return `
-          <article class="achievement-card ${isUnlocked?"unlocked":"locked"}">
-            <div class="icon">${isUnlocked?item.icon:"🔒"}</div>
+          <article class="achievement-card ${isUnlocked ? "unlocked" : "locked"}">
+
+            <div class="icon">
+              ${isUnlocked ? item.icon : "🔒"}
+            </div>
+
             <h3>${item.name}</h3>
+
             <p>${item.description}</p>
-            <p style="margin-top:10px;color:var(--gold)">${isUnlocked?"UNLOCKED":"LOCKED"}</p>
+
+            <p class="achievement-status">
+              ${isUnlocked ? "✓ UNLOCKED" : "🔒 LOCKED"}
+            </p>
+
+            ${isUnlocked ? `
+              <small>
+                Earned: ${escapeHTML(earnedDate)}
+              </small>
+            ` : ""}
+
           </article>`;
       }).join("")}
     </div>`;
 }
 
-/* GAME HISTORY */
+/* ==========================================
+   GAME HISTORY
+========================================== */
 
 function renderHistory() {
-  const history = getHistory().filter(item=>item.name===currentUser);
+  const history = getHistory().filter(item => {
+    return item.name === currentUser;
+  });
 
   dynamicPage.innerHTML = `
     <div class="page-heading">
       <p class="section-label">YOUR JOURNEY LOG</p>
       <h2>📜 Game History</h2>
-      <p class="muted">Review your completed games and rewards.</p>
+      <p class="muted">
+        Review your completed games and rewards.
+      </p>
     </div>
+
     <div class="content-card table-wrap">
       ${history.length ? `
         <table>
-          <thead><tr><th>GAME</th><th>DIFFICULTY</th><th>SCORE</th><th>XP</th><th>DATE</th></tr></thead>
-          <tbody>${history.map(item=>`
+          <thead>
             <tr>
-              <td>${escapeHTML(item.game)}</td>
-              <td>${escapeHTML(item.difficulty)}</td>
-              <td>${item.score}</td>
-              <td>+${item.xp}</td>
-              <td>${escapeHTML(item.date)}</td>
-            </tr>`).join("")}</tbody>
-        </table>` : '<p class="empty-state">Your game history will appear here.</p>'}
+              <th>GAME</th>
+              <th>DIFFICULTY</th>
+              <th>SCORE</th>
+              <th>XP</th>
+              <th>DATE</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${history.map(item => `
+              <tr>
+                <td>${escapeHTML(item.game)}</td>
+                <td>${escapeHTML(item.difficulty)}</td>
+                <td>${item.score}</td>
+                <td>+${item.xp}</td>
+                <td>${escapeHTML(item.date)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      ` : `
+        <p class="empty-state">
+          Your game history will appear here.
+        </p>
+      `}
     </div>`;
 }
 
-/* TEACHER DASHBOARD */
+/* ==========================================
+   TEACHER DASHBOARD
+========================================== */
 
 function renderTeacherDashboard() {
   if (selectedRole !== "teacher") {
@@ -1001,18 +1742,24 @@ function renderTeacherDashboard() {
     return;
   }
 
-  const players = Object.values(getPlayers()).sort((a,b)=>b.score-a.score);
+  const players = Object.values(getPlayers()).sort((a, b) => {
+    return b.score - a.score;
+  });
 
   dynamicPage.innerHTML = `
     <div class="page-heading">
       <p class="section-label">TEACHER CONTROL CENTER</p>
       <h2>👩‍🏫 Student Performance</h2>
-      <p class="muted">Review player progress recorded in this browser.</p>
+      <p class="muted">
+        Review player progress recorded in this browser.
+      </p>
     </div>
+
     <div class="content-card">
       <h3>Student Records</h3>
       ${renderStudentTable(players)}
     </div>
+
     <div class="content-card" style="margin-top:18px">
       <h3>Recent Game Activities</h3>
       ${renderRecentActivities()}
@@ -1020,26 +1767,141 @@ function renderTeacherDashboard() {
 }
 
 function renderRecentActivities() {
-  const history = getHistory().slice(0,30);
-  if (!history.length) return '<p class="empty-state">No activities recorded yet.</p>';
+  const history = getHistory().slice(0, 30);
+
+  if (!history.length) {
+    return '<p class="empty-state">No activities recorded yet.</p>';
+  }
 
   return `
     <div class="table-wrap">
       <table>
-        <thead><tr><th>STUDENT</th><th>GAME</th><th>SCORE</th><th>XP</th><th>DATE</th></tr></thead>
-        <tbody>${history.map(item=>`
+        <thead>
           <tr>
-            <td>${escapeHTML(item.name)}</td>
-            <td>${escapeHTML(item.game)}</td>
-            <td>${item.score}</td>
-            <td>${item.xp}</td>
-            <td>${escapeHTML(item.date)}</td>
-          </tr>`).join("")}</tbody>
+            <th>STUDENT</th>
+            <th>GAME</th>
+            <th>SCORE</th>
+            <th>XP</th>
+            <th>DATE</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${history.map(item => `
+            <tr>
+              <td>${escapeHTML(item.name)}</td>
+              <td>${escapeHTML(item.game)}</td>
+              <td>${item.score}</td>
+              <td>${item.xp}</td>
+              <td>${escapeHTML(item.date)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
       </table>
     </div>`;
 }
 
-/* INITIALIZE */
+/* ==========================================
+   ACHIEVEMENT STYLE
+   Injected automatically by JavaScript
+========================================== */
 
-refreshDashboard();
+const achievementStyle = document.createElement("style");
+
+achievementStyle.textContent = `
+  .achievement-notification {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 22px;
+    background: #22233f;
+    border: 1px solid #f3c66b;
+    border-radius: 14px;
+    color: white;
+    box-shadow: 0 10px 35px rgba(0,0,0,.4);
+    opacity: 0;
+    transform: translateX(120%);
+    transition: .4s ease;
+    max-width: 340px;
+  }
+
+  .achievement-notification.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .achievement-notification-icon {
+    font-size: 35px;
+  }
+
+  .achievement-notification strong {
+    color: #f3c66b;
+    font-size: 12px;
+  }
+
+  .achievement-notification p {
+    margin: 5px 0 0;
+  }
+
+  .achievement-progress {
+    margin-bottom: 22px;
+  }
+
+  .achievement-progress-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .achievement-progress-track {
+    height: 9px;
+    background: #363650;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .achievement-progress-fill {
+    height: 100%;
+    background: #f3c66b;
+    border-radius: 20px;
+    transition: width .5s ease;
+  }
+
+  .achievement-card.unlocked {
+    border: 1px solid #f3c66b;
+  }
+
+  .achievement-card.locked {
+    opacity: .55;
+    filter: grayscale(.8);
+  }
+
+  .achievement-status {
+    color: #f3c66b;
+    font-weight: bold;
+    margin-top: 12px;
+  }
+
+  @media(max-width:600px) {
+    .achievement-notification {
+      top: 12px;
+      right: 12px;
+      left: 12px;
+      max-width: none;
+    }
+  }
+`;
+
+document.head.appendChild(achievementStyle);
+
+/* ==========================================
+   INITIALIZE
+========================================== */
+
 console.log("FINANCEVERSE universe is ready.");

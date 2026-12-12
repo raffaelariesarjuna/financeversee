@@ -2337,6 +2337,105 @@ button { cursor: pointer; }
     .budget-controls {
         gap: 8px;
     }
+  /* FINANCEVERSE UPDATED GAMEPLAY & DASHBOARD */
+#levelProgressBar {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7965dc, #f3c66b);
+  transition: width .35s ease;
+}
+
+#simPrice,
+.market-price-card input[type="range"] {
+  accent-color: #a78bfa;
+}
+
+.market-price-card input[type="range"] {
+  width: 100%;
+  margin: 16px 0;
+}
+
+.market-price-option.selected {
+  border-color: #f3c66b !important;
+  background: #453765 !important;
+  box-shadow: 0 0 18px #f3c66b33;
+}
+
+.market-price-option small {
+  display: block;
+  margin-top: 5px;
+  color: #bdb8d5;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.market-price-card .market-price-option {
+  cursor: pointer;
+}
+
+.market-price-card .market-price-option:hover {
+  transform: translateY(-2px);
+  border-color: #a78bfa;
+}
+
+.market-price-card .game-play-button,
+.market-intro .game-play-button {
+  margin-top: 18px;
+}
+
+.market-price-card label {
+  display: block;
+  margin-top: 18px;
+  color: #d2d0e5;
+  font-size: 12px;
+}
+
+.market-price-card label strong {
+  color: #f3c66b;
+}
+
+.market-price-card .market-result-grid {
+  margin-top: 22px;
+}
+
+.budget-container .market-price-card {
+  text-align: left;
+}
+
+.budget-container .market-price-card > button[data-budget-choice] {
+  min-height: 58px;
+}
+
+.budget-container .market-price-card > button[data-budget-choice] small {
+  line-height: 1.5;
+}
+
+#opportunityResult {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 9px;
+  background: #292744;
+  line-height: 1.7;
+}
+
+#dynamicPage .market-final-result,
+#dynamicPage .budget-result {
+  animation: appear .4s ease;
+}
+
+@media (max-width: 650px) {
+  .market-price-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .market-price-card .market-result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .market-stats {
+    grid-template-columns: 1fr;
+  }
+}
 
     .budget-result-details {
         grid-template-columns: 1fr;

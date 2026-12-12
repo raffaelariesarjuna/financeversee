@@ -247,7 +247,7 @@ const learningData = {
         objective: "Siswa mampu menjelaskan inflasi dan dampaknya terhadap masyarakat.",
         material: "Inflasi adalah kenaikan harga barang dan jasa secara umum dan terus-menerus. Pengendaliannya dapat melibatkan kebijakan moneter dan kebijakan fiskal.",
         example: "Ketika harga berbagai kebutuhan pokok meningkat secara berkelanjutan, daya beli masyarakat dapat menurun.",
-        summary: "Inflasi memengaruhi daya beli dan stabilitas perekonomian."
+                  summary: "Inflasi memengaruhi daya beli dan stabilitas perekonomian."
       }
     ]
   },
@@ -295,6 +295,8 @@ const learningData = {
 // ======================================
 // LEARNING CENTER FUNCTIONS
 // ======================================
+
+function renderLearningCenter() {
   const dynamicPage = document.getElementById("dynamicPage");
 
   dynamicPage.innerHTML = `
@@ -498,8 +500,7 @@ function showPage(page) {
             <h3>${content.title}</h3>
             <p>${content.description}</p>
         </div>
-
-        ${content.items.map((item, index) => `
+                ${content.items.map((item, index) => `
             <div class="dynamic-card">
                 <h3>${index + 1}. ${item}</h3>
                 <p>This feature will be developed in the next stage.</p>
@@ -599,9 +600,6 @@ const quizQuestions = [
       "Harga semua barang di pasar"
     ],
     answer: 2,
-    explanation: "Biaya peluang merupakan nilai alternatif terbaik yang dilepaskan ketika seseorang memilih suatu pilihan."
-  },
-        answer: 2,
     explanation: "Biaya peluang merupakan nilai alternatif terbaik yang dilepaskan ketika seseorang memilih suatu pilihan."
   },
   {
@@ -751,7 +749,7 @@ function renderQuizQuestion() {
         <div class="quiz-status-card">
           <small>YOUR LIVES</small>
           <strong id="quizLives">${"♥ ".repeat(quizState.lives)}${"♡ ".repeat(3 - quizState.lives)}</strong>
-        </div>
+                  </div>
       </div>
 
       <div class="quiz-progress-info">
@@ -900,7 +898,8 @@ function answerQuiz(selectedAnswer) {
 
 function handleTimeOut() {
   if (quizState.answered) return;
-      quizState.answered = true;
+
+  quizState.answered = true;
   stopQuizTimer();
 
   quizState.lives--;
@@ -999,8 +998,7 @@ function finishQuiz() {
       </button>
     </div>
   `;
-
-  // UPDATE DEMO XP DISPLAY
+      // UPDATE DEMO XP DISPLAY
   const xpDisplay = document.getElementById("xpValue");
 
   if (xpDisplay) {
@@ -1200,7 +1198,7 @@ function renderMatchGame() {
       <div class="match-game-header">
         <button class="match-back-button" id="backToGames">
           ← Game Center
-                  </button>
+        </button>
         <span class="section-label">ECONOMIC MATCH CHALLENGE</span>
       </div>
 
@@ -1250,7 +1248,7 @@ function renderMatchGame() {
       </div>
 
       <div id="matchResult"></div>
-    </div>
+          </div>
   `;
 
   updateMatchStats();
@@ -1499,8 +1497,7 @@ function renderMarketMaster() {
         <div><strong>5</strong><small>Market Rounds</small></div>
         <div><strong>30</strong><small>Stock / Round</small></div>
         <div><strong>6</strong><small>Cost / Unit</small></div>
-      </div>
-            <div class="market-how">
+              <div class="market-how">
         <h3>HOW TO PLAY</h3>
         <p>1. Choose a selling price for your product.</p>
         <p>2. The market responds to your price decision.</p>
@@ -1749,7 +1746,7 @@ function finishMarketMaster() {
       <div class="market-report-list">
         ${marketState.decisions.map((item, index) => `
           <div class="market-report-row">
-            <span>${index + 1}. ${item.product}</span>
+                      <span>${index + 1}. ${item.product}</span>
             <strong>${item.profit} coins</strong>
           </div>
         `).join("")}
@@ -1799,7 +1796,7 @@ document.getElementById("dynamicPage").addEventListener("click", event => {
   const priceButton = target.closest("[data-market-price]");
 
   if (priceButton) {
-          selectMarketPrice(Number(priceButton.dataset.marketPrice));
+    selectMarketPrice(Number(priceButton.dataset.marketPrice));
   }
 
   if (target.closest("#confirmMarketPrice")) {
@@ -1852,6 +1849,7 @@ function renderBudgetGame() {
     categories: budgetInitialCategories.map(item => ({ ...item })),
     finished: false
   };
+
   showBudgetIntro();
 }
 
@@ -1999,7 +1997,7 @@ function finishBudgetGame() {
   const savings = budgetState.categories.find(item => item.name === "Tabungan").amount;
   const needsMet = budgetState.categories
     .filter(item => item.name !== "Hiburan")
-    .every(item => item.amount >= item.minimum);
+        .every(item => item.amount >= item.minimum);
 
   const feedback = score >= 90
     ? "Excellent! Kamu sangat bijak dalam mengatur keuangan."
@@ -2041,6 +2039,7 @@ function finishBudgetGame() {
   `;
 
   const xpValue = document.getElementById("xpValue");
+
   if (xpValue) {
     xpValue.textContent = (Number(xpValue.textContent) || 0) + xp;
   }
@@ -2070,6 +2069,7 @@ document.getElementById("dynamicPage").addEventListener("click", event => {
   }
 
   const changeButton = target.closest(".budget-change");
+
   if (changeButton) {
     if (budgetState.finished) return;
 
@@ -2079,7 +2079,10 @@ document.getElementById("dynamicPage").addEventListener("click", event => {
 
     if (!item) return;
 
-    const currentTotal = budgetState.categories.reduce((sum, category) => sum + category.amount, 0);
+    const currentTotal = budgetState.categories.reduce(
+      (sum, category) => sum + category.amount,
+      0
+    );
 
     if (change < 0 && item.amount >= Math.abs(change)) {
       item.amount += change;
@@ -2102,5 +2105,3 @@ document.getElementById("dynamicPage").addEventListener("click", event => {
 });
 
 console.log("FINANCEVERSE: Budget Challenge is ready!");
-
-function renderLearningCenter() {

@@ -170,6 +170,274 @@ const pageContent = {
     }
 };
 
+// ======================================
+// LEARNING CENTER DATA
+// ======================================
+
+const learningData = {
+  X: {
+    title: "Grade X - Economic Foundations",
+    description: "Mengenal dasar-dasar ilmu ekonomi.",
+    topics: [
+      {
+        title: "Pengantar Ilmu Ekonomi",
+        description: "Memahami pengertian, tujuan, dan ruang lingkup ilmu ekonomi.",
+        objective: "Siswa mampu menjelaskan pengertian ilmu ekonomi dan perannya dalam kehidupan.",
+        material: "Ilmu ekonomi merupakan ilmu yang mempelajari bagaimana manusia memenuhi kebutuhan yang tidak terbatas dengan sumber daya yang terbatas. Ilmu ekonomi membantu manusia menentukan pilihan dan menggunakan sumber daya secara bijak.",
+        example: "Ketika memiliki uang saku Rp20.000, seorang siswa harus menentukan apakah uang tersebut akan digunakan untuk membeli makanan, alat tulis, atau ditabung.",
+        summary: "Ilmu ekonomi membantu manusia membuat pilihan dalam menggunakan sumber daya yang terbatas."
+      },
+      {
+        title: "Kebutuhan dan Kelangkaan",
+        description: "Mengenali kebutuhan manusia dan masalah kelangkaan.",
+        objective: "Siswa mampu membedakan kebutuhan dan menjelaskan penyebab kelangkaan.",
+        material: "Kebutuhan adalah segala sesuatu yang diperlukan manusia untuk mempertahankan kehidupan dan mencapai kesejahteraan. Kelangkaan terjadi ketika alat pemuas kebutuhan terbatas dibandingkan kebutuhan manusia.",
+        example: "Air bersih menjadi langka ketika musim kemarau panjang sehingga masyarakat perlu menghemat penggunaannya.",
+        summary: "Kelangkaan mendorong manusia menentukan prioritas kebutuhan."
+      },
+      {
+        title: "Biaya Peluang",
+        description: "Memahami nilai pilihan terbaik yang dikorbankan.",
+        objective: "Siswa mampu mengidentifikasi biaya peluang dalam pengambilan keputusan.",
+        material: "Biaya peluang adalah nilai dari alternatif terbaik yang harus dikorbankan ketika seseorang memilih suatu tindakan.",
+        example: "Jika kamu memilih bekerja paruh waktu daripada mengikuti kursus, maka kesempatan memperoleh ilmu dari kursus menjadi biaya peluang.",
+        summary: "Setiap pilihan dapat memiliki biaya peluang."
+      },
+      {
+        title: "Kegiatan dan Pelaku Ekonomi",
+        description: "Mempelajari produksi, distribusi, konsumsi, dan pelaku ekonomi.",
+        objective: "Siswa mampu menjelaskan kegiatan ekonomi dan peran pelakunya.",
+        material: "Kegiatan ekonomi terdiri atas produksi, distribusi, dan konsumsi. Pelaku ekonomi meliputi rumah tangga konsumen, rumah tangga produsen, pemerintah, dan masyarakat luar negeri.",
+        example: "Petani menghasilkan beras, pedagang menyalurkan beras, dan keluarga membeli beras untuk dikonsumsi.",
+        summary: "Kegiatan ekonomi saling berkaitan dan melibatkan berbagai pelaku."
+      }
+    ]
+  },
+
+  XI: {
+    title: "Grade XI - Economic Insights",
+    description: "Memahami proses dan dinamika perekonomian.",
+    topics: [
+      {
+        title: "Pendapatan Nasional",
+        description: "Mengenal konsep dan pengukuran pendapatan nasional.",
+        objective: "Siswa mampu menjelaskan konsep dasar pendapatan nasional.",
+        material: "Pendapatan nasional merupakan ukuran aktivitas ekonomi suatu negara dalam periode tertentu. Konsep yang sering dipelajari antara lain PDB, PNB, dan pendapatan nasional.",
+        example: "Nilai barang dan jasa akhir yang diproduksi di dalam suatu negara selama satu tahun digunakan dalam penghitungan PDB.",
+        summary: "Pendapatan nasional digunakan untuk memahami kondisi perekonomian suatu negara."
+      },
+      {
+        title: "Pertumbuhan dan Pembangunan Ekonomi",
+        description: "Membedakan pertumbuhan ekonomi dan pembangunan ekonomi.",
+        objective: "Siswa mampu menjelaskan perbedaan pertumbuhan dan pembangunan ekonomi.",
+        material: "Pertumbuhan ekonomi berkaitan dengan peningkatan output suatu negara. Pembangunan ekonomi memiliki cakupan lebih luas karena memperhatikan perubahan struktur ekonomi dan kesejahteraan masyarakat.",
+        example: "Peningkatan produksi nasional menunjukkan pertumbuhan, sedangkan peningkatan akses pendidikan dan kesehatan merupakan bagian dari pembangunan.",
+        summary: "Pertumbuhan berfokus pada peningkatan output, sedangkan pembangunan mencakup kesejahteraan."
+      },
+      {
+        title: "Ketenagakerjaan",
+        description: "Mempelajari tenaga kerja, kesempatan kerja, dan pengangguran.",
+        objective: "Siswa mampu mengidentifikasi masalah ketenagakerjaan.",
+        material: "Ketenagakerjaan membahas penduduk usia kerja, angkatan kerja, kesempatan kerja, dan berbagai bentuk pengangguran.",
+        example: "Lulusan sekolah yang sedang mencari pekerjaan tetapi belum mendapatkannya termasuk pengangguran terbuka.",
+        summary: "Kualitas tenaga kerja dan ketersediaan pekerjaan memengaruhi kondisi ekonomi."
+      },
+      {
+        title: "Inflasi dan Kebijakan Ekonomi",
+        description: "Mengenali kenaikan harga umum dan kebijakan pengendaliannya.",
+        objective: "Siswa mampu menjelaskan inflasi dan dampaknya terhadap masyarakat.",
+        material: "Inflasi adalah kenaikan harga barang dan jasa secara umum dan terus-menerus. Pengendaliannya dapat melibatkan kebijakan moneter dan kebijakan fiskal.",
+        example: "Ketika harga berbagai kebutuhan pokok meningkat secara berkelanjutan, daya beli masyarakat dapat menurun.",
+        summary: "Inflasi memengaruhi daya beli dan stabilitas perekonomian."
+      }
+    ]
+  },
+
+  XII: {
+    title: "Grade XII - Economic Applications",
+    description: "Menerapkan konsep ekonomi dalam kehidupan masyarakat.",
+    topics: [
+      {
+        title: "APBN dan APBD",
+        description: "Memahami anggaran pendapatan dan belanja pemerintah.",
+        objective: "Siswa mampu menjelaskan fungsi dan komponen anggaran pemerintah.",
+        material: "APBN merupakan rencana keuangan tahunan pemerintah pusat yang disetujui oleh DPR. APBD merupakan rencana keuangan tahunan pemerintah daerah yang dibahas dan disetujui bersama DPRD.",
+        example: "Pembangunan fasilitas pendidikan dan infrastruktur dapat dibiayai melalui anggaran pemerintah sesuai ketentuan.",
+        summary: "APBN dan APBD menjadi instrumen penting dalam pengelolaan keuangan publik."
+      },
+      {
+        title: "Perpajakan",
+        description: "Mengenal fungsi pajak dan perannya dalam pembangunan.",
+        objective: "Siswa mampu menjelaskan fungsi dan manfaat pajak.",
+        material: "Pajak merupakan kontribusi wajib kepada negara berdasarkan undang-undang. Pajak digunakan untuk membiayai berbagai kebutuhan publik dan pembangunan.",
+        example: "Penerimaan pajak dapat mendukung pembiayaan layanan pendidikan, kesehatan, dan infrastruktur.",
+        summary: "Pajak merupakan salah satu sumber penerimaan negara."
+      },
+      {
+        title: "Perdagangan Internasional",
+        description: "Memahami ekspor, impor, dan kerja sama ekonomi antarnegara.",
+        objective: "Siswa mampu menjelaskan manfaat dan tantangan perdagangan internasional.",
+        material: "Perdagangan internasional merupakan kegiatan pertukaran barang dan jasa antarnegara. Kegiatan ini meliputi ekspor dan impor.",
+        example: "Indonesia mengekspor produk tertentu ke negara lain dan mengimpor barang yang belum dapat dipenuhi dari produksi dalam negeri.",
+        summary: "Perdagangan internasional memungkinkan negara saling memenuhi kebutuhan."
+      },
+      {
+        title: "Lembaga Jasa Keuangan",
+        description: "Mengenali peran lembaga keuangan dalam perekonomian.",
+        objective: "Siswa mampu mengidentifikasi jenis dan fungsi lembaga jasa keuangan.",
+        material: "Lembaga jasa keuangan menyediakan layanan yang berkaitan dengan penghimpunan, pengelolaan, dan penyaluran dana. Contohnya bank dan lembaga keuangan nonbank.",
+        example: "Bank menyediakan layanan tabungan dan penyaluran kredit kepada masyarakat.",
+        summary: "Lembaga jasa keuangan mendukung aktivitas ekonomi masyarakat."
+      }
+    ]
+  }
+};
+
+// ======================================
+// LEARNING CENTER FUNCTIONS
+// ======================================
+
+function renderLearningCenter() {
+  const dynamicPage = document.getElementById("dynamicPage");
+
+  dynamicPage.innerHTML = `
+    <div class="learning-heading">
+      <p class="section-label">EXPLORE YOUR KNOWLEDGE</p>
+      <h2>Learning <span>Center.</span></h2>
+      <p class="muted">Choose your grade and discover economics.</p>
+    </div>
+
+    <div class="grade-selector">
+      ${["X", "XI", "XII"].map(grade => `
+        <button class="grade-select-card" data-grade="${grade}">
+          <span>GRADE</span>
+          <strong>${grade}</strong>
+          <small>Explore Learning →</small>
+        </button>
+      `).join("")}
+    </div>
+
+    <div id="learningContent">
+      <div class="learning-empty">
+        <div>✦</div>
+        <h3>Your Learning Universe Awaits</h3>
+        <p>Select your grade to explore learning materials.</p>
+      </div>
+    </div>
+  `;
+
+  dynamicPage.classList.remove("hidden");
+}
+
+function renderGradeTopics(grade) {
+  const data = learningData[grade];
+  const container = document.getElementById("learningContent");
+
+  container.innerHTML = `
+    <div class="learning-grade-heading">
+      <div>
+        <p class="section-label">YOUR SELECTED JOURNEY</p>
+        <h3>${data.title}</h3>
+        <p class="muted">${data.description}</p>
+      </div>
+      <button class="back-grade" data-action="back">← All Grades</button>
+    </div>
+
+    <div class="topic-grid">
+      ${data.topics.map((topic, index) => `
+        <article class="topic-card">
+          <div class="topic-number">0${index + 1}</div>
+          <p class="section-label">ECONOMICS MATERIAL</p>
+          <h3>${topic.title}</h3>
+          <p>${topic.description}</p>
+          <button class="small-primary"
+            data-action="topic"
+            data-grade="${grade}"
+            data-topic="${index}">
+            Open Material →
+          </button>
+        </article>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderTopicDetail(grade, index) {
+  const topic = learningData[grade].topics[index];
+  const container = document.getElementById("learningContent");
+
+  container.innerHTML = `
+    <button class="back-grade" data-action="grade" data-grade="${grade}">
+      ← Back to Materials
+    </button>
+
+    <article class="material-detail">
+      <p class="section-label">GRADE ${grade} · ECONOMICS</p>
+      <h2>${topic.title}</h2>
+      <p class="muted">${topic.description}</p>
+
+      <div class="material-section">
+        <h3>🎯 Learning Objectives</h3>
+        <p>${topic.objective}</p>
+      </div>
+
+      <div class="material-section">
+        <h3>📖 Learning Material</h3>
+        <p>${topic.material}</p>
+      </div>
+
+      <div class="material-section example-section">
+        <h3>💡 Real Life Example</h3>
+        <p>${topic.example}</p>
+      </div>
+
+      <div class="material-section summary-section">
+        <h3>✦ Key Takeaways</h3>
+        <p>${topic.summary}</p>
+      </div>
+
+      <p class="material-note">
+        Materi pengantar FINANCEVERSE. Referensi dan penyesuaian CP
+        Kurikulum Merdeka akan dilengkapi pada tahap pengembangan konten.
+      </p>
+
+      <button class="small-primary" data-action="grade" data-grade="${grade}">
+        Finish Reading →
+      </button>
+    </article>
+  `;
+}
+
+// LEARNING CENTER CLICK HANDLER
+
+document.getElementById("dynamicPage").addEventListener("click", event => {
+  const button = event.target.closest("button[data-action], button[data-grade]");
+
+  if (!button) return;
+
+  if (button.dataset.grade && !button.dataset.action) {
+    renderGradeTopics(button.dataset.grade);
+    return;
+  }
+
+  const action = button.dataset.action;
+
+  if (action === "back") {
+    renderLearningCenter();
+  }
+
+  if (action === "grade") {
+    renderGradeTopics(button.dataset.grade);
+  }
+
+  if (action === "topic") {
+    renderTopicDetail(
+      button.dataset.grade,
+      Number(button.dataset.topic)
+    );
+  }
+});
+
 function showPage(page) {
     const studentOverview = document.getElementById("studentOverview");
     const teacherOverview = document.getElementById("teacherOverview");
@@ -202,7 +470,11 @@ function showPage(page) {
 
         return;
     }
-
+if (page === "learning") {
+    document.getElementById("pageHeading").textContent = "Learning Center";
+    renderLearningCenter();
+    return;
+}
     const content = pageContent[page];
 
     if (!content) return;

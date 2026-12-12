@@ -1,13 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FINANCEVERSE adalah media pembelajaran ekonomi interaktif berbasis permainan untuk siswa SMA/MA.">
   <title>FINANCEVERSE | Enter Your Universe</title>
+
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
+
 <body>
 
   <!-- INTRO ANIMATION -->
@@ -24,7 +28,9 @@
       <p class="intro-tagline">An Interactive Economics Learning Experience</p>
 
       <div class="loading-area">
-        <div class="loading-track"><div id="loadingBar"></div></div>
+        <div class="loading-track">
+          <div id="loadingBar"></div>
+        </div>
         <p id="loadingText">INITIALIZING UNIVERSE...</p>
       </div>
 
@@ -36,63 +42,124 @@
     <button id="skipIntro" class="skip-button">SKIP INTRO ↗</button>
   </section>
 
+
   <!-- LOGIN -->
   <section id="loginScreen" class="screen login-screen hidden">
     <div class="login-decoration"></div>
 
     <div class="login-panel">
       <a href="#" class="login-logo">✦ FINANCEVERSE</a>
+
       <p class="section-label">YOUR JOURNEY STARTS HERE</p>
       <h2>Welcome, <span>Explorer!</span></h2>
       <p class="muted">Sign in to explore the universe of economics.</p>
 
       <div class="role-picker">
-        <button class="role-button active" data-role="student">🎓 Student</button>
-        <button class="role-button" data-role="teacher">👩‍🏫 Teacher</button>
+        <button type="button" class="role-button active" data-role="student">
+          🎓 Student
+        </button>
+        <button type="button" class="role-button" data-role="teacher">
+          👩‍🏫 Teacher
+        </button>
       </div>
 
       <form id="loginForm">
         <label for="username">Username or Email</label>
-        <input id="username" type="text" placeholder="Enter your username" required>
+        <input
+          id="username"
+          type="text"
+          placeholder="Enter your username"
+          autocomplete="username"
+          required
+        >
 
         <label for="password">Password</label>
-        <input id="password" type="password" placeholder="Enter your password" required>
+        <input
+          id="password"
+          type="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        >
 
         <button type="submit" class="login-submit">
           ENTER MY UNIVERSE <span>→</span>
         </button>
       </form>
 
-      <p class="demo-note">DEMO MODE · Isi nama dan password apa saja untuk mencoba.</p>
-      <button id="backToIntro" class="back-button">← Back to intro</button>
+      <p class="demo-note">
+        DEMO MODE · Isi nama dan password apa saja untuk mencoba.
+      </p>
+
+      <button id="backToIntro" class="back-button">
+        ← Back to intro
+      </button>
     </div>
   </section>
 
+
   <!-- DASHBOARD -->
   <section id="dashboardScreen" class="screen dashboard-screen hidden">
+
+    <!-- SIDEBAR -->
     <aside class="sidebar">
       <a href="#" class="sidebar-logo">✦ FINANCEVERSE</a>
       <p class="sidebar-caption">YOUR UNIVERSE</p>
 
       <nav id="sidebarNav">
-        <button class="side-link active" data-page="overview">⌂ <span>Dashboard</span></button>
-        <button class="side-link" data-page="quiz">✧ <span>Quiz Arena</span></button>
-        <button class="side-link" data-page="games">♟ <span>Game Center</span></button>
-        <button class="side-link" data-page="simulation">⌁ <span>Simulation</span></button>
-        <button class="side-link" data-page="leaderboard">🏆 <span>Leaderboard</span></button>
+
+        <button type="button" class="side-link active" data-page="overview">
+          ⌂ <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="side-link" data-page="quiz">
+          ✧ <span>Quiz Arena</span>
+        </button>
+
+        <button type="button" class="side-link" data-page="games">
+          ♟ <span>Game Center</span>
+        </button>
+
+        <button type="button" class="side-link" data-page="achievements">
+          🏅 <span>Achievements</span>
+        </button>
+
+        <button type="button" class="side-link" data-page="history">
+          📜 <span>Game History</span>
+        </button>
+
+        <button type="button" class="side-link" data-page="leaderboard">
+          🏆 <span>Leaderboard</span>
+        </button>
+
+        <button
+          type="button"
+          class="side-link teacher-only hidden"
+          data-page="teacher"
+        >
+          👩‍🏫 <span>Teacher Dashboard</span>
+        </button>
+
       </nav>
 
       <div class="sidebar-bottom">
-        <button id="logoutButton" class="side-link logout">↪ <span>Log Out</span></button>
+        <button id="logoutButton" class="side-link logout">
+          ↪ <span>Log Out</span>
+        </button>
       </div>
     </aside>
 
+
+    <!-- MAIN CONTENT -->
     <main class="dashboard-main">
+
+      <!-- TOPBAR -->
       <header class="dashboard-topbar">
         <div>
           <p class="section-label">DIGITAL ECONOMICS LEARNING PLATFORM</p>
           <h2 id="pageHeading">Dashboard</h2>
         </div>
+
         <div class="user-chip">
           <div class="avatar" id="userAvatar">E</div>
           <div>
@@ -102,91 +169,130 @@
         </div>
       </header>
 
-      <!-- MAIN DASHBOARD -->
+
+      <!-- STUDENT OVERVIEW -->
       <section id="studentOverview" class="dashboard-page">
+
+        <!-- WELCOME -->
         <div class="welcome-banner">
           <div>
             <p>YOUR JOURNEY CONTINUES</p>
             <h1>Hello, <span id="welcomeName">Explorer</span>! ✨</h1>
             <p>Ready to discover something new today?</p>
           </div>
+
           <div class="welcome-planet">✦</div>
         </div>
 
+
+        <!-- STATISTICS -->
         <div class="stats-grid">
+
           <article class="stat-card">
             <span>⭐ TOTAL XP</span>
             <h2 id="xpValue">120</h2>
             <small>Your experience points</small>
           </article>
+
           <article class="stat-card">
             <span>🚀 CURRENT LEVEL</span>
             <h2 id="levelValue">01</h2>
             <small>Beginner Explorer</small>
           </article>
+
           <article class="stat-card">
             <span>🏆 TOTAL POINTS</span>
             <h2 id="totalScoreValue">0</h2>
             <small>Your accumulated game score</small>
           </article>
+
         </div>
 
+
+        <!-- PROGRESS AND DAILY CHALLENGE -->
         <div class="dashboard-columns">
+
           <article class="content-card">
             <div class="card-heading">
               <div>
                 <p class="section-label">YOUR PROGRESS</p>
                 <h3>Explorer Status</h3>
               </div>
+
               <span class="mini-badge">FINANCEVERSE</span>
             </div>
+
             <div class="progress-info">
               <span id="levelProgressText">Level 1 Progress</span>
               <strong id="levelProgressPercent">0%</strong>
             </div>
+
             <div class="progress-track">
               <div id="levelProgressBar" style="width:0%"></div>
             </div>
-            <p class="muted" id="nextLevelText">Earn XP from quizzes and games to level up.</p>
+
+            <p class="muted" id="nextLevelText">
+              Earn XP from quizzes and games to level up.
+            </p>
           </article>
+
 
           <article class="content-card">
             <p class="section-label">DAILY CHALLENGE</p>
             <h3>Today's Mission ✧</h3>
-            <p class="muted">Complete a quiz or game and collect XP to improve your ranking.</p>
-            <button class="small-primary" data-go="quiz">Start Challenge →</button>
+
+            <p class="muted">
+              Complete a quiz or game and collect XP to improve your ranking.
+            </p>
+
+            <button class="small-primary" data-go="quiz">
+              Start Challenge →
+            </button>
           </article>
+
         </div>
 
+
+        <!-- QUICK ACCESS -->
         <h3 class="subheading">Explore Your Universe</h3>
+
         <div class="quick-grid">
+
           <button class="quick-card" data-go="quiz">
             <span>✧</span>
             <strong>Quiz Arena</strong>
             <small>Test your knowledge</small>
           </button>
+
           <button class="quick-card" data-go="games">
             <span>🎮</span>
             <strong>Game Center</strong>
             <small>Play economics games</small>
           </button>
-          <button class="quick-card" data-go="simulation">
-            <span>📊</span>
-            <strong>Simulation</strong>
-            <small>Experience decisions</small>
+
+          <button class="quick-card" data-go="achievements">
+            <span>🏅</span>
+            <strong>Achievements</strong>
+            <small>Unlock your rewards</small>
           </button>
+
           <button class="quick-card" data-go="leaderboard">
             <span>🏆</span>
             <strong>Leaderboard</strong>
             <small>Check your ranking</small>
           </button>
+
         </div>
+
       </section>
+
 
       <!-- DYNAMIC CONTENT -->
       <section id="dynamicPage" class="dashboard-page hidden"></section>
+
     </main>
   </section>
+
 
   <script src="script.js"></script>
 </body>

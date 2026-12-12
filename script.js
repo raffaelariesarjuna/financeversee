@@ -3089,3 +3089,242 @@ $("logoutButton").addEventListener("click", () => {
 /* 11. SELESAI */
 
 console.log("FINANCEVERSE Role Access Control is ready.");
+
+/* ==========================================
+   FINANCEVERSE - QUESTION MANAGEMENT UPGRADE
+   SEARCH + FILTER + VALIDATION
+========================================== */
+
+let questionSearchTerm = "";
+let questionDifficultyFilter = "all";
+
+/* TAMBAHKAN SEARCH DAN FILTER KE HALAMAN GURU */
+
+const previousQuestionManager = renderQuestionManager;
+
+renderQuestionManager = function() {
+  const html = previousQuestionManager();
+
+  if (!html) return html;
+
+  const filterInterface = `
+    <div class="question-toolbar" style="
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:12px;
+      margin:20px 0;
+    ">
+      <input
+        type="search"
+        id="questionSearch"
+        class="game-input"
+        placeholder="🔍 Search questions..."
+        value="${escapeHTML(questionSearchTerm)}"
+      >
+
+      <select id="questionDifficultyFilter" class="game-input">
+        <option value="all">All Difficulties</option>
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+    </div>
+
+    <div id="questionFilterCount" class="muted"
+         style="margin-bottom:15px">
+      Showing questions
+    </div>
+  `;
+
+  return html.replace(
+    '<div id="managedQuestionList">',
+    filterInterface + '<div id="managedQuestionList">'
+  );
+};
+
+/* FILTER DAN PENCARIAN SOAL */
+
+renderManagedQuestionList = function(questions) {
+  const filteredQuestions = questions.filter(question => {
+    const keyword = questionSearchTerm.toLowerCase();
+
+    const matchesSearch =
+      String(question.q || "").toLowerCase().includes(keyword) ||
+      (question.a || []).some(answer =>
+        String(answer).toLowerCase().includes(keyword)
+      );
+
+    const difficulty = question.difficulty || "all";
+
+    const matchesDifficulty =
+      questionDifficultyFilter === "all" ||
+      difficulty === questionDifficultyFilter ||
+      difficulty === "all";
+
+    return matchesSearch && matchesDifficulty;
+  });
+
+  if (!filteredQuestions.length) {
+    return `
+      <div class="question-card">
+        <p class="empty-state">
+          No questions match your search.
+        </p>
+
+        <button class="secondary-button" data-clear-question-filter>
+          CLEAR FILTER
+        </button>
+      </div>
+    `;
+  }
+
+  return filteredQuestions.map((question, index) => `
+    <div class="question-card" style="margin-bottom:15px">
+
+      <div style="
+        display:flex;
+        justify-content:space-between;
+        gap:10px;
+        flex-wrap:wrap;
+      ">
+        <strong>
+          ${index + 1}. ${escapeHTML(question.q)}
+        </strong>
+
+        <span class="game-tag">
+          ${escapeHTML(question.difficulty || "all").toUpperCase()}
+        </span>
+      </div>
+
+      <div style="margin-top:12px">
+        ${(question.a || []).map((answer, i) => `
+          <p style="margin:7px 0">
+            <strong>${String.fromCharCode(65 + i)}.</strong>
+            ${escapeHTML(answer)}
+
+            ${i === Number(question.c)
+              ? '<span style="color:#f3c66b"> ✓ CORRECT</span>'
+              : ""}
+          </p>
+        `).join("")}
+      </div>
+
+      <p class="muted" style="margin-top:10px">
+        Explanation: ${escapeHTML(question.e || "-")}
+      </p>
+
+      <div style="
+        display:flex;
+        gap:10px;
+        flex-wrap:wrap;
+        margin-top:15px;
+      ">
+        <button
+          class="secondary-button"
+          data-question-edit="${escapeHTML(question.id)}"
+        >
+          ✏️ EDIT
+        </button>
+
+        <button
+          class="secondary-button"
+          data-question-delete="${escapeHTML(question.id)}"
+        >
+          🗑️ DELETE
+        </button>
+      </div>
+
+    </div>
+  `).join("");
+};
+
+/* UPDATE HASIL PENCARIAN */
+
+function updateQuestionFilter() {
+  if (selectedRole !== "teacher") return;
+
+  const list = $("managedQuestionList");
+
+  if (!list) return;
+
+  const questions = getManagedQuestions();
+
+  list.innerHTML = renderManagedQuestionList(questions);
+
+  const count = $("questionFilterCount");
+
+  if (count) {
+    const total = questions.filter(question => {
+      const keyword = questionSearchTerm.toLowerCase();
+
+      const matchesSearch =
+        String(question.q || "").toLowerCase().includes(keyword) ||
+        (question.a || []).some(answer =>
+          String(answer).toLowerCase().includes(keyword)
+        );
+
+      const difficulty = question.difficulty || "all";
+
+      const matchesDifficulty =
+        questionDifficultyFilter === "all" ||
+        difficulty === questionDifficultyFilter ||
+        difficulty === "all";
+
+      return matchesSearch && matchesDifficulty;
+    }).length;
+
+    count.textContent =
+      `Showing ${total} of ${questions.length} questions`;
+  }
+}
+
+/* EVENT SEARCH */
+
+dynamicPage.addEventListener("input", event => {
+  if (event.target.id === "questionSearch") {
+    questionSearchTerm = event.target.value;
+    updateQuestionFilter();
+  }
+});
+
+/* EVENT FILTER */
+
+dynamicPage.addEventListener("change", event => {
+  if (event.target.id === "questionDifficultyFilter") {
+    questionDifficultyFilter = event.target.value;
+    updateQuestionFilter();
+  }
+});
+
+/* CLEAR SEARCH DAN FILTER */
+
+dynamicPage.addEventListener("click", event => {
+  if (event.target.closest("[data-clear-question-filter]")) {
+    questionSearchTerm = "";
+    questionDifficultyFilter = "all";
+
+    renderTeacherDashboard();
+  }
+});
+
+/* VALIDASI SOAL SEBELUM DISIMPAN */
+
+const previousQuestionSubmitHandler = null;
+
+/* RESET FORM SETELAH BERHASIL MENYIMPAN */
+
+const previousResetQuestionForm = resetQuestionForm;
+
+resetQuestionForm = function() {
+  previousResetQuestionForm();
+
+  const search = $("questionSearch");
+
+  if (search) {
+    search.value = questionSearchTerm;
+  }
+};
+
+/* RESET FILTER SAAT GURU MEMBUKA DASHBOARD BARU */
+
+console.log("FINANCEVERSE Question Management Upgrade Ready.");

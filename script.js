@@ -1,4 +1,3 @@
-
 // ======================================
 // FINANCEVERSE - INTRO, LOGIN & DASHBOARD
 // ======================================
@@ -296,8 +295,6 @@ const learningData = {
 // ======================================
 // LEARNING CENTER FUNCTIONS
 // ======================================
-
-function renderLearningCenter() {
   const dynamicPage = document.getElementById("dynamicPage");
 
   dynamicPage.innerHTML = `
@@ -470,22 +467,25 @@ function showPage(page) {
 
         return;
     }
-if (page === "learning") {
-    document.getElementById("pageHeading").textContent = "Learning Center";
-    renderLearningCenter();
-    return;
-}
 
-if (page === "quiz") {
-    document.getElementById("pageHeading").textContent = "Quiz Arena";
-    renderQuizArena();
-    return;
-}
-if (page === "games") {
-    document.getElementById("pageHeading").textContent = "Game Center";
-    renderGameCenter();
-    return;
-}
+    if (page === "learning") {
+        document.getElementById("pageHeading").textContent = "Learning Center";
+        renderLearningCenter();
+        return;
+    }
+
+    if (page === "quiz") {
+        document.getElementById("pageHeading").textContent = "Quiz Arena";
+        renderQuizArena();
+        return;
+    }
+
+    if (page === "games") {
+        document.getElementById("pageHeading").textContent = "Game Center";
+        renderGameCenter();
+        return;
+    }
+
     const content = pageContent[page];
 
     if (!content) return;
@@ -599,6 +599,9 @@ const quizQuestions = [
       "Harga semua barang di pasar"
     ],
     answer: 2,
+    explanation: "Biaya peluang merupakan nilai alternatif terbaik yang dilepaskan ketika seseorang memilih suatu pilihan."
+  },
+        answer: 2,
     explanation: "Biaya peluang merupakan nilai alternatif terbaik yang dilepaskan ketika seseorang memilih suatu pilihan."
   },
   {
@@ -897,8 +900,7 @@ function answerQuiz(selectedAnswer) {
 
 function handleTimeOut() {
   if (quizState.answered) return;
-
-  quizState.answered = true;
+      quizState.answered = true;
   stopQuizTimer();
 
   quizState.lives--;
@@ -1126,17 +1128,17 @@ function renderGameCenter() {
         </button>
       </article>
 
-      <article class="game-menu-card">
+      <article class="game-menu-card budget-challenge-card">
         <div class="game-menu-icon">💰</div>
-        <span class="game-tag coming-soon">COMING NEXT</span>
+        <span class="game-tag">AVAILABLE NOW</span>
         <h3>Budget Challenge</h3>
-        <p>Manage your money and make smart financial choices.</p>
+        <p>Manage your money, prioritize needs, and make smart financial choices.</p>
         <div class="game-menu-info">
           <span>Money Management</span>
           <span>Interactive</span>
         </div>
-        <button class="game-disabled-button" disabled>
-          COMING SOON
+        <button class="game-play-button" id="openBudgetGame">
+          PLAY GAME →
         </button>
       </article>
 
@@ -1198,7 +1200,7 @@ function renderMatchGame() {
       <div class="match-game-header">
         <button class="match-back-button" id="backToGames">
           ← Game Center
-        </button>
+                  </button>
         <span class="section-label">ECONOMIC MATCH CHALLENGE</span>
       </div>
 
@@ -1498,8 +1500,7 @@ function renderMarketMaster() {
         <div><strong>30</strong><small>Stock / Round</small></div>
         <div><strong>6</strong><small>Cost / Unit</small></div>
       </div>
-
-      <div class="market-how">
+            <div class="market-how">
         <h3>HOW TO PLAY</h3>
         <p>1. Choose a selling price for your product.</p>
         <p>2. The market responds to your price decision.</p>
@@ -1798,7 +1799,7 @@ document.getElementById("dynamicPage").addEventListener("click", event => {
   const priceButton = target.closest("[data-market-price]");
 
   if (priceButton) {
-    selectMarketPrice(Number(priceButton.dataset.marketPrice));
+          selectMarketPrice(Number(priceButton.dataset.marketPrice));
   }
 
   if (target.closest("#confirmMarketPrice")) {
@@ -1825,3 +1826,281 @@ document.getElementById("dynamicPage").addEventListener("click", event => {
 });
 
 
+
+
+// ======================================
+// FINANCEVERSE - BUDGET CHALLENGE
+// ======================================
+
+const budgetInitialCategories = [
+  { name: "Kebutuhan", icon: "🍚", amount: 40, minimum: 35, description: "Makanan dan kebutuhan sehari-hari" },
+  { name: "Transportasi", icon: "🚌", amount: 20, minimum: 15, description: "Biaya perjalanan" },
+  { name: "Pendidikan", icon: "📚", amount: 15, minimum: 10, description: "Buku dan perlengkapan belajar" },
+  { name: "Tabungan", icon: "🐷", amount: 15, minimum: 10, description: "Simpanan untuk masa depan" },
+  { name: "Hiburan", icon: "🎮", amount: 10, minimum: 0, description: "Kebutuhan rekreasi" }
+];
+
+let budgetState = {
+  income: 100,
+  categories: [],
+  finished: false
+};
+
+function renderBudgetGame() {
+  budgetState = {
+    income: 100,
+    categories: budgetInitialCategories.map(item => ({ ...item })),
+    finished: false
+  };
+  showBudgetIntro();
+}
+
+function showBudgetIntro() {
+  const dynamicPage = document.getElementById("dynamicPage");
+  document.getElementById("pageHeading").textContent = "Budget Challenge";
+
+  dynamicPage.innerHTML = `
+    <div class="budget-container">
+      <div class="budget-header">
+        <span class="budget-label">FINANCEVERSE GAME</span>
+        <h2>💰 Budget Challenge</h2>
+        <p>Can you manage your money wisely?</p>
+      </div>
+
+      <div class="budget-intro">
+        <div class="budget-intro-icon">💳</div>
+        <h3>Your Monthly Budget</h3>
+        <div class="budget-income">100 Coins</div>
+        <p>
+          Kamu memiliki 100 Coins untuk memenuhi kebutuhan selama satu bulan.
+          Atur anggaranmu dengan bijak!
+        </p>
+        <ul>
+          <li>Prioritaskan kebutuhan utama.</li>
+          <li>Sisihkan uang untuk tabungan.</li>
+          <li>Jangan sampai pengeluaran melebihi anggaran.</li>
+        </ul>
+        <button id="startBudgetGame" class="game-play-button">
+          START CHALLENGE →
+        </button>
+        <button id="budgetBackToGames" class="match-back-button">
+          ← BACK TO GAME CENTER
+        </button>
+      </div>
+    </div>
+  `;
+
+  dynamicPage.classList.remove("hidden");
+}
+
+function startBudgetRound() {
+  renderBudgetBoard();
+}
+
+function renderBudgetBoard() {
+  const dynamicPage = document.getElementById("dynamicPage");
+  const total = budgetState.categories.reduce((sum, item) => sum + item.amount, 0);
+  const remaining = budgetState.income - total;
+  const allocatedPercent = Math.min(100, (total / budgetState.income) * 100);
+
+  dynamicPage.innerHTML = `
+    <div class="budget-container">
+      <div class="budget-header">
+        <span class="budget-label">YOUR FINANCIAL PLAN</span>
+        <h2>Manage Your Budget</h2>
+        <p>Atur pembagian uangmu sebelum menyelesaikan tantangan.</p>
+      </div>
+
+      <div class="budget-summary">
+        <div>
+          <span>Total Budget</span>
+          <strong>${budgetState.income} Coins</strong>
+        </div>
+        <div>
+          <span>Remaining</span>
+          <strong class="${remaining < 0 ? "budget-danger" : ""}">${remaining} Coins</strong>
+        </div>
+      </div>
+
+      <div class="budget-progress">
+        <div style="width:${allocatedPercent}%"></div>
+      </div>
+
+      <div class="budget-list">
+        ${budgetState.categories.map((item, index) => `
+          <div class="budget-item">
+            <div class="budget-item-info">
+              <span class="budget-item-icon">${item.icon}</span>
+              <div>
+                <strong>${item.name}</strong>
+                <small>${item.description} · Minimum ${item.minimum} Coins</small>
+              </div>
+            </div>
+            <div class="budget-controls">
+              <button type="button" class="budget-change"
+                data-index="${index}" data-change="-5"
+                ${item.amount < 5 ? "disabled" : ""}>−</button>
+              <strong>${item.amount}</strong>
+              <button type="button" class="budget-change"
+                data-index="${index}" data-change="5"
+                ${remaining < 5 ? "disabled" : ""}>+</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="budget-warning">
+        ${remaining > 0
+          ? `Masih ada ${remaining} Coins yang belum dialokasikan.`
+          : remaining === 0
+            ? "Seluruh anggaran sudah dialokasikan!"
+            : "Anggaranmu melebihi batas!"}
+      </div>
+
+      <div class="budget-actions">
+        <button id="finishBudgetGame" class="game-play-button" ${remaining !== 0 ? "disabled" : ""}>
+          SUBMIT BUDGET →
+        </button>
+        <button id="budgetCancelGame" class="match-back-button">
+          ← BACK TO GAME CENTER
+        </button>
+      </div>
+    </div>
+  `;
+
+  dynamicPage.classList.remove("hidden");
+}
+
+function calculateBudgetScore() {
+  // Skor berdasarkan terpenuhinya alokasi minimum pada setiap kategori.
+  let score = 0;
+
+  budgetState.categories.forEach(item => {
+    if (item.minimum === 0 || item.amount >= item.minimum) {
+      score += 20;
+    } else {
+      score += Math.floor((item.amount / item.minimum) * 20);
+    }
+  });
+
+  return Math.min(100, score);
+}
+
+function finishBudgetGame() {
+  if (budgetState.finished) return;
+
+  const total = budgetState.categories.reduce((sum, item) => sum + item.amount, 0);
+  if (total !== budgetState.income) return;
+
+  budgetState.finished = true;
+
+  const score = calculateBudgetScore();
+  const xp = Math.max(10, Math.floor(score / 5));
+  const savings = budgetState.categories.find(item => item.name === "Tabungan").amount;
+  const needsMet = budgetState.categories
+    .filter(item => item.name !== "Hiburan")
+    .every(item => item.amount >= item.minimum);
+
+  const feedback = score >= 90
+    ? "Excellent! Kamu sangat bijak dalam mengatur keuangan."
+    : score >= 70
+      ? "Good job! Pengelolaan anggaranmu sudah cukup baik."
+      : "Keep learning! Coba prioritaskan kebutuhan dan tabungan.";
+
+  const dynamicPage = document.getElementById("dynamicPage");
+
+  dynamicPage.innerHTML = `
+    <div class="budget-container budget-result">
+      <div class="budget-result-icon">🏆</div>
+      <span class="budget-label">CHALLENGE COMPLETED</span>
+      <h2>Budget Report</h2>
+      <div class="budget-score">${score}<small>/100</small></div>
+      <h3>${score >= 90 ? "Excellent!" : score >= 70 ? "Well Done!" : "Keep Practicing!"}</h3>
+      <p>${feedback}</p>
+
+      <div class="budget-result-details">
+        <div><span>Allocated Budget</span><strong>${total} Coins</strong></div>
+        <div><span>Saving Allocation</span><strong>${savings} Coins</strong></div>
+        <div><span>Essential Needs</span><strong>${needsMet ? "Fulfilled" : "Not Yet"}</strong></div>
+        <div><span>XP Earned</span><strong>+${xp} XP</strong></div>
+      </div>
+
+      <div class="budget-allocation-report">
+        <h3>Your Allocation</h3>
+        ${budgetState.categories.map(item => `
+          <div class="budget-report-row">
+            <span>${item.icon} ${item.name}</span>
+            <strong>${item.amount} Coins</strong>
+          </div>
+        `).join("")}
+      </div>
+
+      <button id="replayBudgetGame" class="game-play-button">PLAY AGAIN ↻</button>
+      <button id="backBudgetGame" class="match-back-button">BACK TO GAME CENTER</button>
+    </div>
+  `;
+
+  const xpValue = document.getElementById("xpValue");
+  if (xpValue) {
+    xpValue.textContent = (Number(xpValue.textContent) || 0) + xp;
+  }
+}
+
+// BUDGET CHALLENGE EVENTS
+// Event delegation keeps buttons working even when dynamicPage content changes.
+
+document.getElementById("dynamicPage").addEventListener("click", event => {
+  const target = event.target;
+
+  if (target.closest("#openBudgetGame")) {
+    renderBudgetGame();
+    return;
+  }
+
+  if (target.closest("#startBudgetGame")) {
+    startBudgetRound();
+    return;
+  }
+
+  if (target.closest("#budgetBackToGames") ||
+      target.closest("#budgetCancelGame") ||
+      target.closest("#backBudgetGame")) {
+    renderGameCenter();
+    return;
+  }
+
+  const changeButton = target.closest(".budget-change");
+  if (changeButton) {
+    if (budgetState.finished) return;
+
+    const index = Number(changeButton.dataset.index);
+    const change = Number(changeButton.dataset.change);
+    const item = budgetState.categories[index];
+
+    if (!item) return;
+
+    const currentTotal = budgetState.categories.reduce((sum, category) => sum + category.amount, 0);
+
+    if (change < 0 && item.amount >= Math.abs(change)) {
+      item.amount += change;
+    } else if (change > 0 && currentTotal + change <= budgetState.income) {
+      item.amount += change;
+    }
+
+    renderBudgetBoard();
+    return;
+  }
+
+  if (target.closest("#finishBudgetGame")) {
+    finishBudgetGame();
+    return;
+  }
+
+  if (target.closest("#replayBudgetGame")) {
+    renderBudgetGame();
+  }
+});
+
+console.log("FINANCEVERSE: Budget Challenge is ready!");
+
+function renderLearningCenter() {

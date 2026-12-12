@@ -3328,3 +3328,288 @@ resetQuestionForm = function() {
 /* RESET FILTER SAAT GURU MEMBUKA DASHBOARD BARU */
 
 console.log("FINANCEVERSE Question Management Upgrade Ready.");
+
+/* ==========================================
+   FINANCEVERSE - TEACHER GAME REPORTS
+========================================== */
+
+function renderGameReports() {
+  const history = typeof getStudentHistory === "function"
+    ? getStudentHistory()
+    : [];
+
+  const games = [
+    "Quiz Arena",
+    "Memory Match",
+    "Sorting Rush",
+    "Word Scramble"
+  ];
+
+  const totalGames = history.length;
+
+  const totalScore = history.reduce(
+    (sum, item) => sum + (Number(item.score) || 0), 0
+  );
+
+  const totalXP = history.reduce(
+    (sum, item) => sum + (Number(item.xp) || 0), 0
+  );
+
+  const averageScore = totalGames
+    ? Math.round(totalScore / totalGames)
+    : 0;
+
+  const escapeReport = value => String(value ?? "").replace(
+    /[&<>"']/g,
+    char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]
+  );
+
+  const gameStats = games.map(game => {
+    const records = history.filter(item => item.game === game);
+    const count = records.length;
+
+    const average = count
+      ? Math.round(
+          records.reduce(
+            (sum, item) => sum + (Number(item.score) || 0), 0
+          ) / count
+        )
+      : 0;
+
+    return { game, count, average };
+  });
+
+  const maxCount = Math.max(
+    1,
+    ...gameStats.map(item => item.count)
+  );
+
+  const studentMap = {};
+
+  history.forEach(item => {
+    const name = item.name || "Explorer";
+
+    if (!studentMap[name]) {
+      studentMap[name] = {
+        name,
+        attempts: 0,
+        score: 0,
+        xp: 0
+      };
+    }
+
+    studentMap[name].attempts++;
+    studentMap[name].score += Number(item.score) || 0;
+    studentMap[name].xp += Number(item.xp) || 0;
+  });
+
+  const topStudents = Object.values(studentMap)
+    .map(student => ({
+      ...student,
+      average: Math.round(student.score / student.attempts)
+    }))
+    .sort((a, b) => b.average - a.average)
+    .slice(0, 5);
+
+  const recentActivities = [...history]
+    .reverse()
+    .slice(0, 8);
+
+  const gameColors = {
+    "Quiz Arena": "#a78bfa",
+    "Memory Match": "#38bdf8",
+    "Sorting Rush": "#fbbf24",
+    "Word Scramble": "#f472b6"
+  };
+
+  const formatDate = value => {
+    if (!value) return "-";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return escapeReport(value);
+
+    return date.toLocaleDateString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+  };
+
+  return `
+    <section class="content-card" style="margin-top:25px;">
+
+      <div class="page-heading">
+        <div>
+          <h2>📊 Game Reports</h2>
+          <p class="muted">
+            Laporan perkembangan dan aktivitas permainan siswa.
+          </p>
+        </div>
+      </div>
+
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+        gap:15px;
+        margin:20px 0;
+      ">
+
+        <div class="game-stats">
+          <h3>${totalGames}</h3>
+          <p>Total Percobaan</p>
+        </div>
+
+        <div class="game-stats">
+          <h3>${averageScore}</h3>
+          <p>Rata-rata Skor</p>
+        </div>
+
+        <div class="game-stats">
+          <h3>${totalXP}</h3>
+          <p>Total XP Siswa</p>
+        </div>
+
+        <div class="game-stats">
+          <h3>${Object.keys(studentMap).length}</h3>
+          <p>Siswa Aktif</p>
+        </div>
+
+      </div>
+
+      <div style="margin-top:30px;">
+        <h3>🎮 Performa Setiap Permainan</h3>
+        <p class="muted">
+          Jumlah percobaan dan rata-rata skor setiap game.
+        </p>
+
+        <div style="margin-top:20px;">
+          ${gameStats.map(item => `
+            <div style="margin-bottom:22px;">
+              <div style="
+                display:flex;
+                justify-content:space-between;
+                gap:10px;
+                margin-bottom:8px;
+              ">
+                <strong>${item.game}</strong>
+                <span class="muted">
+                  ${item.count} percobaan · Skor ${item.average}
+                </span>
+              </div>
+
+              <div style="
+                height:12px;
+                background:rgba(255,255,255,.08);
+                border-radius:20px;
+                overflow:hidden;
+              ">
+                <div style="
+                  height:100%;
+                  width:${item.count / maxCount * 100}%;
+                  background:${gameColors[item.game]};
+                  border-radius:20px;
+                  transition:width .4s;
+                "></div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div style="margin-top:35px;">
+        <h3>🏆 Peringkat Performa Siswa</h3>
+
+        <div class="table-wrap" style="margin-top:15px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Peringkat</th>
+                <th>Nama Siswa</th>
+                <th>Percobaan</th>
+                <th>Rata-rata Skor</th>
+                <th>Total XP</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                topStudents.length
+                  ? topStudents.map((student, index) => `
+                    <tr>
+                      <td>${["🥇","🥈","🥉","4","5"][index]}</td>
+                      <td>${escapeReport(student.name)}</td>
+                      <td>${student.attempts}</td>
+                      <td>${student.average}</td>
+                      <td>${student.xp} XP</td>
+                    </tr>
+                  `).join("")
+                  : `<tr><td colspan="5">Belum ada data permainan siswa.</td></tr>`
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-top:35px;">
+        <h3>🕹️ Aktivitas Permainan Terbaru</h3>
+
+        <div class="table-wrap" style="margin-top:15px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Siswa</th>
+                <th>Permainan</th>
+                <th>Skor</th>
+                <th>XP</th>
+                <th>Tanggal</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                recentActivities.length
+                  ? recentActivities.map(item => `
+                    <tr>
+                      <td>${escapeReport(item.name)}</td>
+                      <td>${escapeReport(item.game)}</td>
+                      <td>${Number(item.score) || 0}</td>
+                      <td>${Number(item.xp) || 0} XP</td>
+                      <td>${formatDate(item.date)}</td>
+                    </tr>
+                  `).join("")
+                  : `<tr><td colspan="5">Belum ada aktivitas permainan.</td></tr>`
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  `;
+}
+
+// Helper untuk format tanggal
+function escapeReport(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]
+  );
+}
+
+// Tambahkan Game Reports ke dashboard guru
+const previousTeacherDashboardReports = renderTeacherDashboard;
+
+renderTeacherDashboard = function() {
+  return previousTeacherDashboardReports() + renderGameReports();
+};

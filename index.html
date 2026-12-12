@@ -92,11 +92,11 @@
 
       <div class="role-picker">
 
-        <button class="role-button active" data-role="student">
+        <button type="button" class="role-button active" data-role="student">
           🎓 Student
         </button>
 
-        <button class="role-button" data-role="teacher">
+        <button type="button" class="role-button" data-role="teacher">
           👩‍🏫 Teacher
         </button>
 
@@ -105,13 +105,14 @@
       <form id="loginForm">
 
         <label for="username">
-          Username / Nama
+          Username
         </label>
 
         <input
           id="username"
           type="text"
-          placeholder="Enter your name"
+          placeholder="Enter your username"
+          autocomplete="username"
           required
         >
 
@@ -123,6 +124,7 @@
           id="password"
           type="password"
           placeholder="Enter password"
+          autocomplete="current-password"
           required
         >
 
@@ -132,12 +134,147 @@
 
       </form>
 
-      <p class="demo-note">
-        DEMO ACCESS — USE ANY USERNAME AND PASSWORD
+      <p class="muted">
+        Don't have an account yet?
       </p>
 
-      <button id="backToIntro" class="back-button">
+      <button type="button" id="showRegister" class="back-button">
+        CREATE NEW ACCOUNT →
+      </button>
+
+      <button type="button" id="backToIntro" class="back-button">
         ← Back to intro
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- REGISTER -->
+  <section id="registerScreen" class="screen login-screen hidden">
+
+    <div class="login-decoration"></div>
+
+    <div class="login-panel">
+
+      <span class="login-logo">
+        ✦ FINANCEVERSE
+      </span>
+
+      <p class="section-label">
+        CREATE YOUR ACCOUNT
+      </p>
+
+      <h2>
+        Create Your <span>Universe.</span>
+      </h2>
+
+      <p class="muted">
+        Join the economics adventure!
+      </p>
+
+      <!-- REGISTER ROLE -->
+      <div class="role-picker">
+
+        <button
+          type="button"
+          class="role-button active"
+          data-register-role="student"
+        >
+          🎓 Student
+        </button>
+
+        <button
+          type="button"
+          class="role-button"
+          data-register-role="teacher"
+        >
+          👩‍🏫 Teacher
+        </button>
+
+      </div>
+
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm">
+
+        <label for="registerName">
+          Nama Lengkap
+        </label>
+
+        <input
+          id="registerName"
+          type="text"
+          placeholder="Masukkan nama lengkap"
+          autocomplete="name"
+          required
+        >
+
+        <label for="registerUsername">
+          Username
+        </label>
+
+        <input
+          id="registerUsername"
+          type="text"
+          placeholder="Buat username"
+          minlength="3"
+          maxlength="20"
+          pattern="[a-zA-Z0-9_]+"
+          autocomplete="username"
+          required
+        >
+
+        <label for="registerPassword">
+          Password
+        </label>
+
+        <input
+          id="registerPassword"
+          type="password"
+          placeholder="Minimal 8 karakter"
+          minlength="8"
+          autocomplete="new-password"
+          required
+        >
+
+        <!-- TEACHER VERIFICATION -->
+        <div id="teacherCodeGroup" class="hidden">
+
+          <label for="teacherCode">
+            Kode Verifikasi Guru
+          </label>
+
+          <input
+            id="teacherCode"
+            type="password"
+            placeholder="Masukkan kode verifikasi guru"
+            autocomplete="off"
+          >
+
+          <small class="muted">
+            Kode khusus diperlukan untuk membuat akun guru.
+          </small>
+
+        </div>
+
+        <button type="submit" class="login-submit">
+          CREATE ACCOUNT <span>→</span>
+        </button>
+
+        <p
+          id="registerMessage"
+          class="muted"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </form>
+
+
+      <button type="button" id="backToLogin" class="back-button">
+        ← Back to login
       </button>
 
     </div>
@@ -527,7 +664,7 @@
   <!-- SUPABASE LIBRARY -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- MAIN JAVASCRIPT: LOAD ONLY ONCE -->
+  <!-- MAIN JAVASCRIPT -->
   <script src="script.js"></script>
 
 </body>

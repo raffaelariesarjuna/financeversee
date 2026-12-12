@@ -1039,3 +1039,402 @@ document.getElementById("dynamicPage").addEventListener("click", event => {
     }
   }
 });
+
+// ======================================
+// FINANCEVERSE - GAME CENTER
+// ======================================
+
+const economicMatchPairs = [
+  {
+    term: "PRODUKSI",
+    definition: "Kegiatan menghasilkan barang atau jasa."
+  },
+  {
+    term: "DISTRIBUSI",
+    definition: "Kegiatan menyalurkan barang kepada konsumen."
+  },
+  {
+    term: "KONSUMSI",
+    definition: "Kegiatan menggunakan barang atau jasa."
+  },
+  {
+    term: "KELANGKAAN",
+    definition: "Kondisi ketika sumber daya terbatas."
+  },
+  {
+    term: "INFLASI",
+    definition: "Kenaikan harga barang secara umum dan terus-menerus."
+  },
+  {
+    term: "BIAYA PELUANG",
+    definition: "Nilai alternatif terbaik yang dikorbankan."
+  }
+];
+
+let matchState = {
+  cards: [],
+  selected: [],
+  matched: [],
+  moves: 0,
+  score: 0,
+  xp: 0,
+  locked: false,
+  finished: false
+};
+
+function renderGameCenter() {
+  const dynamicPage = document.getElementById("dynamicPage");
+
+  dynamicPage.innerHTML = `
+    <div class="game-center-heading">
+      <p class="section-label">ENTER YOUR PLAYGROUND</p>
+      <h2>GAME <span>CENTER.</span></h2>
+      <p class="muted">Learn economics. Play smart. Earn rewards.</p>
+    </div>
+
+    <div class="game-center-grid">
+
+      <article class="game-menu-card economic-match-card">
+        <div class="game-menu-icon">🧩</div>
+        <span class="game-tag">AVAILABLE NOW</span>
+        <h3>Economic Match</h3>
+        <p>Match economic terms with their correct definitions.</p>
+        <div class="game-menu-info">
+          <span>6 Pairs</span>
+          <span>+5 XP / Pair</span>
+        </div>
+        <button class="game-play-button" id="openMatchGame">
+          PLAY GAME →
+        </button>
+      </article>
+
+      <article class="game-menu-card">
+        <div class="game-menu-icon">📈</div>
+        <span class="game-tag coming-soon">COMING NEXT</span>
+        <h3>Market Master</h3>
+        <p>Explore demand, supply, and market decisions.</p>
+        <div class="game-menu-info">
+          <span>Market Strategy</span>
+          <span>Interactive</span>
+        </div>
+        <button class="game-disabled-button" disabled>
+          COMING SOON
+        </button>
+      </article>
+
+      <article class="game-menu-card">
+        <div class="game-menu-icon">💰</div>
+        <span class="game-tag coming-soon">COMING NEXT</span>
+        <h3>Budget Challenge</h3>
+        <p>Manage your money and make smart financial choices.</p>
+        <div class="game-menu-info">
+          <span>Money Management</span>
+          <span>Interactive</span>
+        </div>
+        <button class="game-disabled-button" disabled>
+          COMING SOON
+        </button>
+      </article>
+
+    </div>
+  `;
+
+  dynamicPage.classList.remove("hidden");
+}
+
+// START ECONOMIC MATCH
+
+function startEconomicMatch() {
+  const cards = [];
+
+  economicMatchPairs.forEach((pair, index) => {
+    cards.push({
+      id: index,
+      pairId: index,
+      type: "term",
+      text: pair.term
+    });
+
+    cards.push({
+      id: index + 100,
+      pairId: index,
+      type: "definition",
+      text: pair.definition
+    });
+  });
+
+  // Shuffle cards
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+
+  matchState = {
+    cards,
+    selected: [],
+    matched: [],
+    moves: 0,
+    score: 0,
+    xp: 0,
+    locked: false,
+    finished: false
+  };
+
+  renderMatchGame();
+}
+
+// RENDER GAME BOARD
+
+function renderMatchGame() {
+  const dynamicPage = document.getElementById("dynamicPage");
+
+  dynamicPage.innerHTML = `
+    <div class="match-game">
+
+      <div class="match-game-header">
+        <button class="match-back-button" id="backToGames">
+          ← Game Center
+        </button>
+        <span class="section-label">ECONOMIC MATCH CHALLENGE</span>
+      </div>
+
+      <div class="match-title">
+        <h2>Find Your <span>Match.</span></h2>
+        <p>Match each economic term with its correct definition.</p>
+      </div>
+
+      <div class="match-stats">
+        <div>
+          <small>MATCHED PAIRS</small>
+          <strong id="matchProgress">0 / 6</strong>
+        </div>
+        <div>
+          <small>MOVES</small>
+          <strong id="matchMoves">0</strong>
+        </div>
+        <div>
+          <small>SCORE</small>
+          <strong id="matchScore">0</strong>
+        </div>
+        <div>
+          <small>XP EARNED</small>
+          <strong id="matchXP">0</strong>
+        </div>
+      </div>
+
+      <div class="match-instruction">
+        ✦ Select two cards that belong to the same pair.
+      </div>
+
+      <div class="match-board" id="matchBoard">
+        ${matchState.cards.map(card => `
+          <button
+            class="match-card"
+            data-card-id="${card.id}"
+            type="button"
+          >
+            <span class="match-card-symbol">✦</span>
+            <span class="match-card-text">${card.text}</span>
+          </button>
+        `).join("")}
+      </div>
+
+      <div class="match-feedback" id="matchFeedback">
+        Your challenge starts now. Good luck, Explorer!
+      </div>
+
+      <div id="matchResult"></div>
+    </div>
+  `;
+
+  updateMatchStats();
+}
+
+// SELECT CARD
+
+function selectMatchCard(cardId) {
+  if (matchState.locked || matchState.finished) return;
+
+  if (matchState.selected.includes(cardId)) return;
+  if (matchState.matched.includes(cardId)) return;
+
+  matchState.selected.push(cardId);
+
+  const cardElement = document.querySelector(
+    '.match-card[data-card-id="' + cardId + '"]'
+  );
+
+  if (!cardElement) return;
+
+  cardElement.classList.add("match-selected");
+
+  if (matchState.selected.length === 2) {
+    matchState.moves++;
+    checkMatchPair();
+  }
+}
+
+// CHECK PAIR
+
+function checkMatchPair() {
+  const [firstId, secondId] = matchState.selected;
+
+  const firstCard = matchState.cards.find(card => card.id === firstId);
+  const secondCard = matchState.cards.find(card => card.id === secondId);
+
+  const feedback = document.getElementById("matchFeedback");
+
+  if (firstCard.pairId === secondCard.pairId &&
+      firstCard.type !== secondCard.type) {
+
+    matchState.matched.push(firstId, secondId);
+    matchState.score += 10;
+    matchState.xp += 5;
+
+    const firstElement = document.querySelector(
+      '.match-card[data-card-id="' + firstId + '"]'
+    );
+
+    const secondElement = document.querySelector(
+      '.match-card[data-card-id="' + secondId + '"]'
+    );
+
+    firstElement.classList.remove("match-selected");
+    secondElement.classList.remove("match-selected");
+
+    firstElement.classList.add("match-success");
+    secondElement.classList.add("match-success");
+
+    firstElement.disabled = true;
+    secondElement.disabled = true;
+
+    feedback.className = "match-feedback match-feedback-success";
+    feedback.textContent = "✦ PERFECT MATCH! +10 POINTS · +5 XP";
+
+    matchState.selected = [];
+
+    updateMatchStats();
+
+    if (matchState.matched.length === matchState.cards.length) {
+      finishEconomicMatch();
+    }
+
+  } else {
+    matchState.locked = true;
+
+    feedback.className = "match-feedback match-feedback-error";
+    feedback.textContent = "✕ NOT A MATCH! Try another combination.";
+
+    const firstElement = document.querySelector(
+      '.match-card[data-card-id="' + firstId + '"]'
+    );
+
+    const secondElement = document.querySelector(
+      '.match-card[data-card-id="' + secondId + '"]'
+    );
+
+    firstElement.classList.add("match-error");
+    secondElement.classList.add("match-error");
+
+    setTimeout(() => {
+      firstElement.classList.remove("match-selected", "match-error");
+      secondElement.classList.remove("match-selected", "match-error");
+
+      matchState.selected = [];
+      matchState.locked = false;
+
+      feedback.className = "match-feedback";
+      feedback.textContent = "Keep exploring, Explorer!";
+    }, 850);
+  }
+}
+
+// UPDATE GAME STATS
+
+function updateMatchStats() {
+  const progress = document.getElementById("matchProgress");
+  const moves = document.getElementById("matchMoves");
+  const score = document.getElementById("matchScore");
+  const xp = document.getElementById("matchXP");
+
+  if (progress) progress.textContent =
+    (matchState.matched.length / 2) + " / 6";
+
+  if (moves) moves.textContent = matchState.moves;
+  if (score) score.textContent = matchState.score;
+  if (xp) xp.textContent = matchState.xp;
+}
+
+// FINISH GAME
+
+function finishEconomicMatch() {
+  matchState.finished = true;
+
+  const dynamicPage = document.getElementById("dynamicPage");
+  const xpDisplay = document.getElementById("xpValue");
+
+  if (xpDisplay) {
+    const currentXP = Number(xpDisplay.textContent) || 120;
+    xpDisplay.textContent = currentXP + matchState.xp;
+  }
+
+  document.getElementById("matchResult").innerHTML = `
+    <div class="match-result-card">
+      <div class="match-result-icon">🏆</div>
+      <p class="section-label">MISSION COMPLETED</p>
+      <h2>YOU DID IT, EXPLORER!</h2>
+      <p>All economic pairs have been matched.</p>
+
+      <div class="match-result-stats">
+        <div>
+          <strong>${matchState.score}</strong>
+          <small>Total Points</small>
+        </div>
+        <div>
+          <strong>${matchState.xp}</strong>
+          <small>XP Earned</small>
+        </div>
+        <div>
+          <strong>${matchState.moves}</strong>
+          <small>Total Moves</small>
+        </div>
+      </div>
+
+      <button class="game-play-button" id="playMatchAgain">
+        PLAY AGAIN ↻
+      </button>
+
+      <button class="match-back-button" id="backToGamesResult">
+        BACK TO GAME CENTER
+      </button>
+    </div>
+  `;
+
+  document.getElementById("matchFeedback").textContent =
+    "Congratulations! You completed Economic Match!";
+}
+
+// GAME CENTER EVENT HANDLER
+
+document.getElementById("dynamicPage").addEventListener("click", event => {
+  const target = event.target;
+
+  if (target.closest("#openMatchGame")) {
+    startEconomicMatch();
+  }
+
+  const matchCard = target.closest(".match-card");
+
+  if (matchCard) {
+    selectMatchCard(Number(matchCard.dataset.cardId));
+  }
+
+  if (target.closest("#backToGames") ||
+      target.closest("#backToGamesResult")) {
+    renderGameCenter();
+  }
+
+  if (target.closest("#playMatchAgain")) {
+    startEconomicMatch();
+  }
+});

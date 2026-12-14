@@ -545,47 +545,37 @@ async function getAllStudentProfiles() {
     .select("id, display_name, username, total_xp, level, role")
     .eq("role", "student")
     .order("total_xp", { ascending: false });
-
   if (error) throw error;
-
   return data || [];
 }
 
 async function getStudentSessions() {
   const { data, error } = await supabaseClient
     .from("game_sessions")
-    .select("*")
+    .select("player_id, score, played_at")
     .order("played_at", { ascending: false });
-
   if (error) throw error;
-
   return data || [];
 }
 
 async function getMySessions() {
   if (!currentUser) return [];
-
   const { data, error } = await supabaseClient
     .from("game_sessions")
     .select("*")
     .eq("player_id", currentUser.id)
     .order("played_at", { ascending: false });
-
   if (error) throw error;
-
   return data || [];
 }
 
 async function getMyAchievements() {
   if (!currentUser) return [];
-
   const { data, error } = await supabaseClient
     .from("player_achievements")
     .select("achievement_id, unlocked_at, achievements(*)")
     .eq("player_id", currentUser.id);
-
   if (error) throw error;
-
   return data || [];
 }
 
@@ -595,11 +585,9 @@ async function getMyAchievements() {
 
 async function refreshDashboard() {
   if (!currentProfile) return;
-
   try {
     if (currentProfile.role === "student") {
       const sessions = await getMySessions();
-
       const totalScore = sessions.reduce(
         (sum, item) => sum + Number(item.score || 0),
         0
@@ -612,18 +600,13 @@ async function refreshDashboard() {
       $("xpValue").textContent = xp;
       $("levelValue").textContent =
         String(level).padStart(2, "0");
-
       $("scoreValue").textContent = totalScore;
-
       $("levelProgressBar").style.width =
         progress + "%";
-
       $("levelProgressText").textContent =
         progress + " / 100 XP";
-
       $("levelMessage").textContent =
         (100 - progress) + " XP to your next level.";
-
     } else {
       const [players, sessions] = await Promise.all([
         getAllStudentProfiles(),
@@ -641,22 +624,16 @@ async function refreshDashboard() {
             ) / sessions.length
           )
         : 0;
-
       $("teacherAverage").textContent = average;
-
       $("teacherSummary").innerHTML =
         renderStudentTableFromDatabase(players, sessions);
     }
 
   } catch (error) {
-    console.error("Dashboard error:", error);
-  }
-}
-
+    console.error("Dashboard error:", error);}}
 function renderStudentTableFromDatabase(players, sessions) {
   if (!players.length) {
-    return '<p class="empty-state">No student records yet.</p>';
-  }
+    return '<p class="empty-state">No student records yet.</p>';}
 
   return `
     <div class="table-wrap">
@@ -696,7 +673,6 @@ function renderStudentTableFromDatabase(players, sessions) {
     </div>`;
 }
 
-
 /* =====================================================
    10. SAVE GAME RESULT TO SUPABASE - DEBUG VERSION
 ===================================================== */
@@ -704,19 +680,14 @@ function renderStudentTableFromDatabase(players, sessions) {
 async function recordGame(game, score, xp, difficulty) {
   if (!currentUser || currentProfile?.role !== "student") {
     console.warn("Only students can record game results.");
-    return;
-  }
+    return;}
 
   const safeScore = Math.max(0, Number(score) || 0);
   const safeXP = Math.max(0, Number(xp) || 0);
-
   let currentStep = "Preparing game result";
-
-  try {
-
+ try {
     // STEP 1: SAVE GAME SESSION
     currentStep = "Saving game session";
-
     const { error: sessionError } = await supabaseClient
       .from("game_sessions")
       .insert({
@@ -729,18 +700,13 @@ async function recordGame(game, score, xp, difficulty) {
           source: "FINANCEVERSE"
         }
       });
-
     if (sessionError) throw sessionError;
-
-
+    
     // STEP 2: UPDATE STUDENT XP
     currentStep = "Updating student XP";
-
     const newXP =
       Number(currentProfile.total_xp || 0) + safeXP;
-
     const newLevel = getLevel(newXP);
-
     const { data: updatedProfile, error: updateError } =
       await supabaseClient
         .from("profiles")
@@ -751,31 +717,22 @@ async function recordGame(game, score, xp, difficulty) {
         .eq("id", currentUser.id)
         .select()
         .single();
-
     if (updateError) throw updateError;
-
     currentProfile = updatedProfile;
-
 
     // STEP 3: CHECK ACHIEVEMENTS
     currentStep = "Checking achievements";
-
     await checkAchievements();
-
 
     // STEP 4: REFRESH DASHBOARD
     currentStep = "Refreshing dashboard";
-
     await refreshDashboard();
-
     console.log("Game result saved successfully:", {
       game,
       score: safeScore,
       xp: safeXP
     });
-
   } catch (error) {
-
     console.error("FINANCEVERSE SAVE ERROR:", {
       step: currentStep,
       message: error.message,
@@ -784,7 +741,6 @@ async function recordGame(game, score, xp, difficulty) {
       hint: error.hint,
       error: error
     });
-
     alert(
       "Gagal menyimpan hasil permainan.\n\n" +
       "Tahap: " + currentStep + "\n" +
@@ -800,12 +756,9 @@ async function recordGame(game, score, xp, difficulty) {
 
 async function checkAchievements() {
   if (currentProfile?.role !== "student") return;
-
   try {
     const sessions = await getMySessions();
-
     const totalGames = sessions.length;
-
     const totalScore = sessions.reduce(
       (sum, item) => sum + Number(item.score || 0),
       0
@@ -813,7 +766,6 @@ async function checkAchievements() {
 
     const xp = Number(currentProfile.total_xp || 0);
     const level = getLevel(xp);
-
     const checks = {
       first: totalGames >= 1,
       five: totalGames >= 5,
@@ -823,38 +775,30 @@ async function checkAchievements() {
     };
 
     const earned = await getMyAchievements();
-
     const existingIds = new Set(
       earned.map(item => item.achievements?.name)
     );
-
     const newlyUnlocked = [];
-
     for (const achievement of achievementList) {
       if (!checks[achievement.id]) continue;
       if (existingIds.has(achievement.name)) continue;
-
       const { data: databaseAchievement, error } =
         await supabaseClient
           .from("achievements")
           .select("id, name")
           .eq("name", achievement.name)
           .maybeSingle();
-
       if (error) {
         console.error(error);
         continue;
       }
-
       if (!databaseAchievement) continue;
-
       const { error: insertError } = await supabaseClient
         .from("player_achievements")
         .insert({
           player_id: currentUser.id,
           achievement_id: databaseAchievement.id
         });
-
       if (!insertError) {
         newlyUnlocked.push(achievement);
       }
@@ -871,9 +815,7 @@ async function checkAchievements() {
 
 function showAchievementNotification(badges) {
   const notification = document.createElement("div");
-
   notification.className = "achievement-notification";
-
   notification.innerHTML = `
     <div class="achievement-notification-icon">🏆</div>
     <div>
@@ -883,9 +825,7 @@ function showAchievementNotification(badges) {
       `).join("")}
     </div>
   `;
-
   document.body.appendChild(notification);
-
   setTimeout(() => notification.classList.add("show"), 100);
   setTimeout(() => notification.remove(), 4500);
 }
@@ -896,9 +836,7 @@ function showAchievementNotification(badges) {
 
 async function showPage(page) {
   stopTimer();
-
   const teacher = currentProfile?.role === "teacher";
-
   const studentPages = [
     "quiz",
     "games",
@@ -910,11 +848,9 @@ async function showPage(page) {
   if (teacher && studentPages.includes(page)) {
     page = "overview";
   }
-
   if (!teacher && page === "teacher") {
     page = "overview";
   }
-
   const titles = {
     overview: "Dashboard",
     quiz: "Quiz Arena",
@@ -924,7 +860,6 @@ async function showPage(page) {
     history: "Game History",
     teacher: "Teacher Dashboard"
   };
-
   $("pageTitle").textContent = titles[page] || "Dashboard";
 
   document.querySelectorAll(
@@ -935,26 +870,21 @@ async function showPage(page) {
       button.dataset.page === page
     );
   });
-
   $("studentOverview")?.classList.toggle(
     "hidden",
     page !== "overview" || teacher
   );
-
   $("teacherOverview")?.classList.toggle(
     "hidden",
     page !== "overview" || !teacher
   );
-
   dynamicPage.classList.add("hidden");
 
   if (page === "overview") {
     await refreshDashboard();
     return;
   }
-
   dynamicPage.classList.remove("hidden");
-
   try {
     if (page === "games") renderGameCenter();
     if (page === "quiz") renderQuizSetup();
@@ -964,7 +894,6 @@ async function showPage(page) {
     if (page === "teacher") await renderTeacherDashboard();
   } catch (error) {
     console.error("Page error:", error);
-
     dynamicPage.innerHTML = `
       <div class="content-card">
         <p class="empty-state">
@@ -979,10 +908,8 @@ document.querySelectorAll("[data-page]").forEach(button => {
     showPage(button.dataset.page);
   });
 });
-
 document.addEventListener("click", event => {
   const go = event.target.closest("[data-go]");
-
   if (go) showPage(go.dataset.go);
 });
 
@@ -992,23 +919,18 @@ document.addEventListener("click", event => {
 
 $("logoutButton")?.addEventListener("click", async () => {
   stopTimer();
-
   try {
     await supabaseClient.auth.signOut();
   } catch (error) {
     console.error("Logout error:", error);
   }
-
   currentUser = null;
   currentProfile = null;
   selectedRole = "student";
-
   dashboardScreen?.classList.add("hidden");
   registerScreen?.classList.add("hidden");
   loginScreen?.classList.remove("hidden");
-
   $("password").value = "";
-
   document.querySelectorAll(
     '#loginScreen [data-role]'
   ).forEach(button => {
@@ -1025,7 +947,6 @@ $("logoutButton")?.addEventListener("click", async () => {
 
 function renderGameCenter() {
   if (currentProfile?.role !== "student") return;
-
   dynamicPage.innerHTML = `
     <div class="page-heading">
       <p class="section-label">ENTER YOUR PLAYGROUND</p>
@@ -1101,18 +1022,14 @@ function renderGameCenter() {
 
 dynamicPage.addEventListener("click", event => {
   const button = event.target.closest("[data-game]");
-
   if (!button || currentProfile?.role !== "student") return;
-
   const difficulty = currentDifficulty();
   const game = button.dataset.game;
-
   if (game === "memory") startMemory(difficulty);
   if (game === "sorting") startSorting(difficulty);
   if (game === "word") startWord(difficulty);
   if (game === "match") startMatchEconomy(difficulty);
 });
-
 dynamicPage.addEventListener("click", event => {
   if (event.target.closest("[data-back-games]")) {
     showPage("games");

@@ -1124,14 +1124,14 @@ dynamicPage.addEventListener("click", event => {
 ===================================================== */
 
 const memoryPairs = [
-  ["PRODUKSI", "Kegiatan menghasilkan barang atau jasa."],
-  ["DISTRIBUSI", "Kegiatan menyalurkan barang."],
-  ["KONSUMSI", "Kegiatan menggunakan barang atau jasa."],
-  ["KELANGKAAN", "Kebutuhan lebih besar daripada sumber daya."],
-  ["INFLASI", "Kenaikan harga secara umum dan terus-menerus."],
-  ["PAJAK", "Pungutan wajib berdasarkan undang-undang."],
-  ["TABUNGAN", "Bagian pendapatan yang tidak dibelanjakan."],
-  ["INVESTASI", "Penanaman modal untuk memperoleh keuntungan."]
+  ["PASAR MONOPOLI", "Pasar yang hanya memiliki satu penjual."],
+  ["PASAR OLIGOPOLI", "Pasar yang dikuasai beberapa perusahaan besar."],
+  ["PERSAINGAN SEMPURNA", "Pasar dengan banyak penjual dan produk homogen."],
+  ["PASAR MONOPOLISTIK", "Pasar dengan banyak penjual dan produk berbeda."],
+  ["PASAR KONKRET", "Pasar tempat penjual dan pembeli bertemu secara langsung."],
+  ["PASAR ABSTRAK", "Pasar tempat transaksi tidak harus bertemu langsung."],
+  ["PASAR INPUT", "Pasar yang memperjualbelikan faktor-faktor produksi."],
+  ["PASAR OUTPUT", "Pasar yang memperjualbelikan barang dan jasa hasil produksi."]
 ];
 
 function startMemory(difficulty) {
@@ -1344,17 +1344,54 @@ async function finishMemory() {
    16. SORTING RUSH
 ===================================================== */
 
+const sortingCategories = [
+  "Rumah Tangga Konsumen",
+  "Rumah Tangga Produsen",
+  "Pemerintah",
+  "Masyarakat Luar Negeri"
+];
+
 const sortingQuestions = [
-  { text: "Membuat barang atau jasa", category: "Produksi" },
-  { text: "Menyalurkan barang kepada konsumen", category: "Distribusi" },
-  { text: "Menggunakan barang untuk memenuhi kebutuhan", category: "Konsumsi" },
-  { text: "Menyisihkan sebagian pendapatan", category: "Keuangan" },
-  { text: "Membeli barang untuk dijual kembali", category: "Distribusi" },
-  { text: "Mengolah bahan baku menjadi produk", category: "Produksi" },
-  { text: "Membuat anggaran pengeluaran", category: "Keuangan" },
-  { text: "Memakai jasa transportasi", category: "Konsumsi" },
-  { text: "Mengirim barang ke toko", category: "Distribusi" },
-  { text: "Membuat roti untuk dijual", category: "Produksi" }
+  {
+    text: "Menyediakan tenaga kerja kepada perusahaan.",
+    category: "Rumah Tangga Konsumen"
+  },
+  {
+    text: "Membeli barang dan jasa untuk memenuhi kebutuhan keluarga.",
+    category: "Rumah Tangga Konsumen"
+  },
+  {
+    text: "Menerima upah sebagai balas jasa faktor produksi.",
+    category: "Rumah Tangga Konsumen"
+  },
+  {
+    text: "Menghasilkan barang untuk dijual kepada masyarakat.",
+    category: "Rumah Tangga Produsen"
+  },
+  {
+    text: "Membayar gaji kepada para pekerja.",
+    category: "Rumah Tangga Produsen"
+  },
+  {
+    text: "Membeli bahan baku untuk kegiatan usaha.",
+    category: "Rumah Tangga Produsen"
+  },
+  {
+    text: "Memungut pajak dari masyarakat.",
+    category: "Pemerintah"
+  },
+  {
+    text: "Menyediakan fasilitas jalan dan layanan publik.",
+    category: "Pemerintah"
+  },
+  {
+    text: "Melakukan ekspor barang ke Indonesia.",
+    category: "Masyarakat Luar Negeri"
+  },
+  {
+    text: "Mengimpor mesin dari negara lain.",
+    category: "Masyarakat Luar Negeri"
+  }
 ];
 
 function startSorting(difficulty) {
@@ -1421,7 +1458,7 @@ function renderSorting() {
       </div>
 
       <div class="answer-grid">
-        ${["Produksi", "Distribusi", "Konsumsi", "Keuangan"].map(category => `
+        ${sortingCategories.map(category => `
           <button class="answer-option" data-sort="${category}">
             ${category}
           </button>
@@ -1511,16 +1548,46 @@ async function finishSorting() {
 ===================================================== */
 
 const wordQuestions = [
-  { word: "EKONOMI", hint: "Ilmu yang mempelajari pilihan manusia." },
-  { word: "PRODUKSI", hint: "Kegiatan menghasilkan barang atau jasa." },
-  { word: "INFLASI", hint: "Kenaikan harga secara umum." },
-  { word: "KONSUMSI", hint: "Kegiatan menggunakan barang atau jasa." },
-  { word: "DISTRIBUSI", hint: "Kegiatan menyalurkan barang." },
-  { word: "KELANGKAAN", hint: "Kondisi terbatasnya sumber daya." },
-  { word: "TABUNGAN", hint: "Uang yang disimpan untuk masa depan." },
-  { word: "INVESTASI", hint: "Penanaman modal." },
-  { word: "KOPERASI", hint: "Badan usaha berasaskan kekeluargaan." },
-  { word: "PAJAK", hint: "Kontribusi wajib kepada negara." }
+  {
+    word: "KOPERASI",
+    hint: "Badan usaha yang berasaskan kekeluargaan."
+  },
+  {
+    word: "PERSERO",
+    hint: "Bentuk BUMN yang modalnya terbagi atas saham."
+  },
+  {
+    word: "PERUM",
+    hint: "BUMN yang seluruh modalnya dimiliki negara dan tidak terbagi atas saham."
+  },
+  {
+    word: "FIRMA",
+    hint: "Badan usaha yang didirikan oleh dua orang atau lebih dengan satu nama bersama."
+  },
+  {
+    word: "KOMANDITER",
+    hint: "Nama lain dari bentuk badan usaha CV."
+  },
+  {
+    word: "SAHAM",
+    hint: "Bukti kepemilikan seseorang atas suatu perusahaan."
+  },
+  {
+    word: "DIVIDEN",
+    hint: "Bagian laba perusahaan yang dibagikan kepada pemegang saham."
+  },
+  {
+    word: "WARALABA",
+    hint: "Kerja sama usaha dengan menggunakan merek dan sistem bisnis pihak lain."
+  },
+  {
+    word: "MERGER",
+    hint: "Penggabungan dua perusahaan atau lebih menjadi satu perusahaan."
+  },
+  {
+    word: "AKUISISI",
+    hint: "Pengambilalihan kepemilikan atau pengendalian perusahaan lain."
+  }
 ];
 
 function scramble(word) {
@@ -1740,36 +1807,36 @@ function makeNoSameRowDefinitions(terms) {
 }
 const economyMatchPairs = [
   {
-    term: "PRODUKSI",
-    definition: "Kegiatan menghasilkan barang atau jasa."
+    term: "OPERASI PASAR TERBUKA",
+    definition: "Kebijakan bank sentral dengan membeli atau menjual surat berharga."
   },
   {
-    term: "DISTRIBUSI",
-    definition: "Kegiatan menyalurkan barang kepada konsumen."
+    term: "POLITIK DISKONTO",
+    definition: "Kebijakan mengubah tingkat suku bunga untuk memengaruhi jumlah uang beredar."
   },
   {
-    term: "KONSUMSI",
-    definition: "Kegiatan menggunakan barang atau jasa."
+    term: "GIRO WAJIB MINIMUM",
+    definition: "Ketentuan saldo minimum yang wajib disimpan bank umum di bank sentral."
   },
   {
-    term: "INFLASI",
-    definition: "Kenaikan harga barang secara umum dan terus-menerus."
+    term: "KEBIJAKAN FISKAL",
+    definition: "Kebijakan pemerintah dalam mengatur penerimaan dan pengeluaran negara."
   },
   {
-    term: "KELANGKAAN",
-    definition: "Kondisi ketika sumber daya terbatas untuk memenuhi kebutuhan."
+    term: "SUBSIDI",
+    definition: "Bantuan pemerintah untuk mengurangi beban biaya masyarakat atau produsen."
   },
   {
     term: "PAJAK",
-    definition: "Kontribusi wajib kepada negara berdasarkan undang-undang."
+    definition: "Pungutan wajib dari masyarakat yang digunakan untuk membiayai kebutuhan negara."
   },
   {
-    term: "INVESTASI",
-    definition: "Penanaman modal untuk memperoleh keuntungan di masa depan."
+    term: "DEFISIT ANGGARAN",
+    definition: "Keadaan ketika pengeluaran pemerintah lebih besar daripada penerimaannya."
   },
   {
-    term: "TABUNGAN",
-    definition: "Bagian pendapatan yang tidak dibelanjakan."
+    term: "SURPLUS ANGGARAN",
+    definition: "Keadaan ketika penerimaan pemerintah lebih besar daripada pengeluarannya."
   }
 ];
 

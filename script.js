@@ -1727,29 +1727,33 @@ const economyMatchPairs = [
 function startMatchEconomy(difficulty) {
   if (currentProfile?.role !== "student") return;
 
-  const count = difficulty === "easy" ? 4 :
-    difficulty === "medium" ? 6 : 8;
+  // Match the Economy uses 4, 6, or 8 pairs.
+  const validDifficulty = ["easy", "medium", "hard"].includes(difficulty)
+    ? difficulty
+    : "easy";
 
-  const pairs = [...economyMatchPairs]
-    .sort(() => Math.random() - 0.5)
-    .slice(0, count);
+  const count = validDifficulty === "easy" ? 4 :
+    validDifficulty === "medium" ? 6 : 8;
 
-const count = difficultySettings[difficulty].count;
-const pairs = shuffleArray(economyMatchPairs).slice(0, count);
-const terms = shuffleArray(pairs);
-const definitions = makeNoSameRowDefinitions(terms);
-matchEconomyState = {
-  pairs,
-  terms,
-  definitions,
-  selectedTerm: null,
-  matched: [],
-  score: 0,
-  xp: 0,
-  difficulty,
-  finished: false,
-  locked: false
-};
+  // Randomize the selected pairs and the terms independently.
+  const pairs = shuffleArray(economyMatchPairs).slice(0, count);
+  const terms = shuffleArray(pairs);
+
+  // Rotate definitions so a correct answer never starts beside its term.
+  const definitions = makeNoSameRowDefinitions(terms);
+
+  matchEconomyState = {
+    pairs,
+    terms,
+    definitions,
+    selectedTerm: null,
+    matched: [],
+    score: 0,
+    xp: 0,
+    difficulty: validDifficulty,
+    finished: false,
+    locked: false
+  };
 
   renderMatchEconomy();
 }

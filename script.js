@@ -647,8 +647,9 @@ function renderStudentTableFromDatabase(players, sessions) {
     </div>`;
 }
 
+
 /* =====================================================
-   10. SAVE GAME RESULT TO SUPABASE
+   10. SAVE GAME RESULT TO SUPABASE - DEBUG VERSION
 ===================================================== */
 
 async function recordGame(game, score, xp, difficulty) {
@@ -660,7 +661,13 @@ async function recordGame(game, score, xp, difficulty) {
   const safeScore = Math.max(0, Number(score) || 0);
   const safeXP = Math.max(0, Number(xp) || 0);
 
+  let currentStep = "Preparing game result";
+
   try {
+
+    // STEP 1: SAVE GAME SESSION
+    currentStep = "Saving game session";
+
     const { error: sessionError } = await supabaseClient
       .from("game_sessions")
       .insert({
@@ -675,6 +682,10 @@ async function recordGame(game, score, xp, difficulty) {
       });
 
     if (sessionError) throw sessionError;
+
+
+    // STEP 2: UPDATE STUDENT XP
+    currentStep = "Updating student XP";
 
     const newXP =
       Number(currentProfile.total_xp || 0) + safeXP;
@@ -696,15 +707,40 @@ async function recordGame(game, score, xp, difficulty) {
 
     currentProfile = updatedProfile;
 
+
+    // STEP 3: CHECK ACHIEVEMENTS
+    currentStep = "Checking achievements";
+
     await checkAchievements();
+
+
+    // STEP 4: REFRESH DASHBOARD
+    currentStep = "Refreshing dashboard";
 
     await refreshDashboard();
 
+    console.log("Game result saved successfully:", {
+      game,
+      score: safeScore,
+      xp: safeXP
+    });
+
   } catch (error) {
-    console.error("Save game error:", error);
+
+    console.error("FINANCEVERSE SAVE ERROR:", {
+      step: currentStep,
+      message: error.message,
+      code: error.code,
+      details: error.details,
+      hint: error.hint,
+      error: error
+    });
 
     alert(
-      "The game result could not be saved. Please check your database policies."
+      "Gagal menyimpan hasil permainan.\n\n" +
+      "Tahap: " + currentStep + "\n" +
+      "Pesan: " + (error.message || "Unknown error") + "\n" +
+      "Kode: " + (error.code || "-")
     );
   }
 }

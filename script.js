@@ -1630,8 +1630,29 @@ async function finishWord() {
    17. MATCH THE ECONOMY
 ===================================================== */
 
-let matchEconomyState = null;
+let matchEconomyState = {};
+function shuffleArray(array) {
+  const result = [...array];
 
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+}
+
+function makeNoSameRowDefinitions(terms) {
+  const definitions = [...terms];
+
+  const offset = 1 + Math.floor(
+    Math.random() * (definitions.length - 1)
+  );
+
+  return definitions
+    .slice(offset)
+    .concat(definitions.slice(0, offset));
+}
 const economyMatchPairs = [
   {
     term: "PRODUKSI",
@@ -1677,18 +1698,22 @@ function startMatchEconomy(difficulty) {
     .sort(() => Math.random() - 0.5)
     .slice(0, count);
 
-  matchEconomyState = {
-    pairs,
-    terms: [...pairs].sort(() => Math.random() - 0.5),
-    definitions: [...pairs].sort(() => Math.random() - 0.5),
-    selectedTerm: null,
-    matched: [],
-    score: 0,
-    xp: 0,
-    difficulty,
-    finished: false,
-    locked: false
-  };
+const count = difficultySettings[difficulty].count;
+const pairs = shuffleArray(economyMatchPairs).slice(0, count);
+const terms = shuffleArray(pairs);
+const definitions = makeNoSameRowDefinitions(terms);
+matchEconomyState = {
+  pairs,
+  terms,
+  definitions,
+  selectedTerm: null,
+  matched: [],
+  score: 0,
+  xp: 0,
+  difficulty,
+  finished: false,
+  locked: false
+};
 
   renderMatchEconomy();
 }

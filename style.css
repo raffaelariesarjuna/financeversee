@@ -388,3 +388,280 @@ td{color:var(--muted)}
     font-size: 25px;
   }
 }
+
+/* ==========================================
+   FINANCEVERSE - MOBILE OPTIMIZATION
+========================================== */
+
+@media (max-width: 650px) {
+
+  /* Ukuran dasar */
+  body {
+    font-size: 13px;
+    overflow-x: hidden;
+  }
+
+  .dashboard-main {
+    padding: 16px 12px;
+  }
+
+  /* Navigasi */
+  .sidebar {
+    padding: 12px;
+  }
+
+  .sidebar-logo {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+
+  #sidebarNav {
+    gap: 6px;
+    padding-bottom: 5px;
+  }
+
+  .side-link {
+    padding: 9px 11px;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  /* Header */
+  .dashboard-topbar {
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .dashboard-topbar h2 {
+    font-size: 17px;
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .user-chip {
+    gap: 7px;
+  }
+
+  .user-chip strong {
+    font-size: 9px;
+  }
+
+  .user-chip small {
+    font-size: 8px;
+  }
+
+  /* Judul halaman */
+  .page-heading {
+    margin-bottom: 16px;
+  }
+
+  .page-heading h2 {
+    font-size: 21px;
+  }
+
+  .page-heading p {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  /* Welcome banner */
+  .welcome-banner {
+    padding: 17px;
+    border-radius: 12px;
+  }
+
+  .welcome-banner h1 {
+    font-size: 21px;
+  }
+
+  .welcome-banner p {
+    font-size: 10px;
+  }
+
+  .welcome-planet {
+    font-size: 32px;
+  }
+
+  /* Dashboard cards */
+  .stats-grid {
+    gap: 9px;
+    margin: 15px 0;
+  }
+
+  .stat-card,
+  .content-card,
+  .quick-card {
+    padding: 14px;
+  }
+
+  .stat-card h2 {
+    font-size: 22px;
+  }
+
+  .quick-card span {
+    font-size: 20px;
+    margin-bottom: 9px;
+  }
+
+  .quick-card strong {
+    font-size: 11px;
+  }
+
+  .quick-card small {
+    font-size: 9px;
+  }
+
+  .subheading {
+    font-size: 15px;
+    margin: 22px 0 12px;
+  }
+
+  /* Game Center */
+  .game-center-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .game-menu-card {
+    padding: 18px;
+    border-radius: 12px;
+  }
+
+  .game-menu-icon {
+    font-size: 30px;
+    margin-bottom: 12px;
+  }
+
+  .game-menu-card h3 {
+    font-size: 18px;
+  }
+
+  .game-menu-card p {
+    font-size: 11px;
+    min-height: auto;
+  }
+
+  .game-menu-info {
+    font-size: 9px;
+    margin: 13px 0;
+  }
+
+  /* Area permainan */
+  .game-panel {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .game-stats {
+    gap: 7px;
+  }
+
+  .game-stat {
+    padding: 10px 5px;
+  }
+
+  .game-stat strong {
+    font-size: 16px;
+  }
+
+  .question-card {
+    padding: 16px;
+    margin: 14px 0;
+  }
+
+  .question-card h3 {
+    font-size: 15px;
+  }
+
+  .answer-option {
+    padding: 13px;
+    font-size: 11px;
+  }
+
+  .match-card {
+    min-height: 90px;
+    padding: 9px;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Tombol */
+  .game-play-button,
+  .primary-button,
+  .secondary-button {
+    padding: 12px 14px;
+    font-size: 10px;
+  }
+
+  /* Tabel */
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: 550px;
+    font-size: 10px;
+  }
+
+  th,
+  td {
+    padding: 10px;
+  }
+
+  /* Notifikasi */
+  .achievement-notification {
+    top: 12px;
+    right: 10px;
+    left: 10px;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .achievement-notification-icon {
+    font-size: 27px;
+  }
+
+}
+
+/* HP layar kecil */
+@media (max-width: 390px) {
+
+  .dashboard-main {
+    padding: 13px 10px;
+  }
+
+  .dashboard-topbar h2 {
+    font-size: 15px;
+  }
+
+  .welcome-banner {
+    padding: 14px;
+  }
+
+  .welcome-banner h1 {
+    font-size: 18px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .game-panel {
+    padding: 11px;
+  }
+
+  .match-grid {
+    gap: 8px;
+  }
+
+  .match-card {
+    min-height: 82px;
+    font-size: 9px;
+  }
+
+}

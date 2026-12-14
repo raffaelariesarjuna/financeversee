@@ -219,7 +219,7 @@ document.querySelectorAll(
 });
 
 /* =====================================================
-   4. REGISTRATION PAGE
+   4. REGISTRATION PAGE - IMPROVED ERROR HANDLING
 ===================================================== */
 
 $("showRegister")?.addEventListener("click", () => {
@@ -254,6 +254,39 @@ document.querySelectorAll(
     }
   });
 });
+
+// Membaca pesan error asli dari Supabase Edge Function
+async function getRegistrationError(error) {
+  console.error("Registration raw error:", error);
+
+  if (error?.context) {
+    try {
+      const response = error.context.clone
+        ? error.context.clone()
+        : error.context;
+
+      const responseData = await response.json();
+
+      console.error("Registration server response:", responseData);
+
+      if (responseData?.error) {
+        return responseData.error;
+      }
+
+      if (responseData?.message) {
+        return responseData.message;
+      }
+    } catch (readError) {
+      console.warn("Unable to read error response:", readError);
+    }
+
+    if (error.context.status) {
+      return `Registration failed. Server returned HTTP ${error.context.status}.`;
+    }
+  }
+
+  return error?.message || "Unable to create account.";
+}
 
 $("registerForm")?.addEventListener("submit", async event => {
   event.preventDefault();
@@ -301,16 +334,19 @@ $("registerForm")?.addEventListener("submit", async event => {
           username,
           password,
           role: registerRole,
-          teacher_code: teacherCode
+          teacher_code: teacherCode.trim()
         }
       });
 
     if (error) {
-      throw error;
+      const errorMessage = await getRegistrationError(error);
+      throw new Error(errorMessage);
     }
 
     if (!data?.success) {
-      throw new Error(data?.error || "Registration failed.");
+      throw new Error(
+        data?.error || "Registration failed."
+      );
     }
 
     showMessage(
@@ -320,6 +356,19 @@ $("registerForm")?.addEventListener("submit", async event => {
     );
 
     $("registerForm").reset();
+
+    registerRole = "student";
+
+    document.querySelectorAll(
+      '[data-register-role]'
+    ).forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.registerRole === "student"
+      );
+    });
+
+    $("teacherCodeGroup")?.classList.add("hidden");
 
     setTimeout(() => {
       registerScreen?.classList.add("hidden");

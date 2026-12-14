@@ -1,4 +1,3 @@
-
 /* =====================================================
    FINANCEVERSE - SUPABASE INTEGRATED SYSTEM
    Student & Teacher | Database | Games | Reports
@@ -1001,14 +1000,14 @@ function renderGameCenter() {
       </article>
 
       <article class="game-menu-card">
-        <div class="game-menu-icon">⚡</div>
-        <span class="game-tag">KNOWLEDGE CHALLENGE</span>
-        <h3>Quiz Arena</h3>
-        <p>Challenge yourself with economics multiple-choice questions.</p>
+        <div class="game-menu-icon">🔗</div>
+        <span class="game-tag">ECONOMICS MATCHING</span>
+        <h3>Match the Economy</h3>
+        <p>Connect economic terms with their correct definitions.</p>
         <div class="game-menu-info">
-          <span>Multiple choice</span><span>Earn XP</span>
+          <span>Concept matching</span><span>Earn XP</span>
         </div>
-        <button class="game-play-button" data-game="quiz">
+        <button class="game-play-button" data-game="match">
           PLAY GAME →
         </button>
       </article>
@@ -1026,7 +1025,7 @@ dynamicPage.addEventListener("click", event => {
   if (game === "memory") startMemory(difficulty);
   if (game === "sorting") startSorting(difficulty);
   if (game === "word") startWord(difficulty);
-  if (game === "quiz") showPage("quiz");
+  if (game === "match") startMatchEconomy(difficulty);
 });
 
 dynamicPage.addEventListener("click", event => {
@@ -1625,6 +1624,249 @@ async function finishWord() {
         BACK TO GAME CENTER
       </button>
     </div>`;
+}
+
+/* =====================================================
+   17. MATCH THE ECONOMY
+===================================================== */
+
+let matchEconomyState = null;
+
+const economyMatchPairs = [
+  {
+    term: "PRODUKSI",
+    definition: "Kegiatan menghasilkan barang atau jasa."
+  },
+  {
+    term: "DISTRIBUSI",
+    definition: "Kegiatan menyalurkan barang kepada konsumen."
+  },
+  {
+    term: "KONSUMSI",
+    definition: "Kegiatan menggunakan barang atau jasa."
+  },
+  {
+    term: "INFLASI",
+    definition: "Kenaikan harga barang secara umum dan terus-menerus."
+  },
+  {
+    term: "KELANGKAAN",
+    definition: "Kondisi ketika sumber daya terbatas untuk memenuhi kebutuhan."
+  },
+  {
+    term: "PAJAK",
+    definition: "Kontribusi wajib kepada negara berdasarkan undang-undang."
+  },
+  {
+    term: "INVESTASI",
+    definition: "Penanaman modal untuk memperoleh keuntungan di masa depan."
+  },
+  {
+    term: "TABUNGAN",
+    definition: "Bagian pendapatan yang tidak dibelanjakan."
+  }
+];
+
+function startMatchEconomy(difficulty) {
+  if (currentProfile?.role !== "student") return;
+
+  const count = difficulty === "easy" ? 4 :
+    difficulty === "medium" ? 6 : 8;
+
+  const pairs = [...economyMatchPairs]
+    .sort(() => Math.random() - 0.5)
+    .slice(0, count);
+
+  matchEconomyState = {
+    pairs,
+    terms: [...pairs].sort(() => Math.random() - 0.5),
+    definitions: [...pairs].sort(() => Math.random() - 0.5),
+    selectedTerm: null,
+    matched: [],
+    score: 0,
+    xp: 0,
+    difficulty,
+    finished: false,
+    locked: false
+  };
+
+  renderMatchEconomy();
+}
+
+function renderMatchEconomy() {
+  const state = matchEconomyState;
+  if (!state) return;
+
+  dynamicPage.innerHTML = `
+    <div class="game-panel">
+      <button class="secondary-button" data-back-games>
+        ← Game Center
+      </button>
+
+      <h2 style="margin-top:20px">🔗 Match the Economy</h2>
+      <p class="muted">
+        Select an economic term, then select its correct definition.
+      </p>
+
+      <div class="game-stats">
+        <div class="game-stat">
+          <small>PAIRS</small>
+          <strong id="economyMatchProgress">
+            ${state.matched.length}/${state.pairs.length}
+          </strong>
+        </div>
+        <div class="game-stat">
+          <small>SCORE</small>
+          <strong id="economyMatchScore">${state.score}</strong>
+        </div>
+        <div class="game-stat">
+          <small>XP</small>
+          <strong id="economyMatchXP">${state.xp}</strong>
+        </div>
+      </div>
+
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:15px;
+        margin-top:25px;
+      ">
+        <div>
+          <h3>Economic Terms</h3>
+          <div style="display:grid;gap:10px">
+            ${state.terms.map(item => `
+              <button
+                class="answer-option ${state.selectedTerm === item.term ? "selected" : ""}"
+                data-economy-term="${escapeHTML(item.term)}"
+                ${state.matched.includes(item.term) ? "disabled" : ""}
+                style="min-height:65px;${state.matched.includes(item.term)
+                  ? "opacity:.45;background:#d1fae5;color:#065f46;" : ""}"
+              >
+                ${escapeHTML(item.term)}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div>
+          <h3>Definitions</h3>
+          <div style="display:grid;gap:10px">
+            ${state.definitions.map(item => `
+              <button
+                class="answer-option"
+                data-economy-definition="${escapeHTML(item.term)}"
+                ${state.matched.includes(item.term) ? "disabled" : ""}
+                style="min-height:65px;font-size:13px;${state.matched.includes(item.term)
+                  ? "opacity:.45;background:#d1fae5;color:#065f46;" : ""}"
+              >
+                ${escapeHTML(item.definition)}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div id="economyMatchFeedback" class="muted" style="margin-top:20px">
+        Select a term to begin matching!
+      </div>
+    </div>
+  `;
+}
+
+dynamicPage.addEventListener("click", event => {
+  const termButton = event.target.closest("[data-economy-term]");
+  const definitionButton = event.target.closest("[data-economy-definition]");
+  const state = matchEconomyState;
+
+  if (!state || state.finished || state.locked) return;
+
+  if (termButton && !termButton.disabled) {
+    state.selectedTerm = termButton.dataset.economyTerm;
+
+    dynamicPage.querySelectorAll("[data-economy-term]")
+      .forEach(button => {
+        button.classList.toggle(
+          "selected",
+          button.dataset.economyTerm === state.selectedTerm
+        );
+      });
+
+    const feedback = $("economyMatchFeedback");
+    if (feedback) feedback.textContent = "Now choose the correct definition!";
+    return;
+  }
+
+  if (definitionButton && !definitionButton.disabled) {
+    const feedback = $("economyMatchFeedback");
+
+    if (!state.selectedTerm) {
+      if (feedback) feedback.textContent = "Select an economic term first!";
+      return;
+    }
+
+    const selectedDefinition = definitionButton.dataset.economyDefinition;
+
+    if (state.selectedTerm === selectedDefinition) {
+      state.matched.push(state.selectedTerm);
+      state.score += 10;
+      state.xp += difficultySettings[state.difficulty].xp;
+      state.selectedTerm = null;
+
+      if (state.matched.length === state.pairs.length) {
+        finishMatchEconomy();
+        return;
+      }
+
+      renderMatchEconomy();
+      const newFeedback = $("economyMatchFeedback");
+      if (newFeedback) {
+        newFeedback.innerHTML =
+          '<div class="feedback good">Correct match! Great job!</div>';
+      }
+    } else {
+      state.locked = true;
+      state.selectedTerm = null;
+
+      if (feedback) {
+        feedback.innerHTML =
+          '<div class="feedback bad">Not quite! Try another pair.</div>';
+      }
+
+      setTimeout(() => {
+        if (matchEconomyState !== state || state.finished) return;
+        state.locked = false;
+        dynamicPage.querySelectorAll("[data-economy-term]")
+          .forEach(button => button.classList.remove("selected"));
+      }, 700);
+    }
+  }
+});
+
+async function finishMatchEconomy() {
+  const state = matchEconomyState;
+  if (!state || state.finished) return;
+
+  state.finished = true;
+
+  await recordGame(
+    "Match the Economy",
+    state.score,
+    state.xp,
+    state.difficulty
+  );
+
+  dynamicPage.innerHTML = `
+    <div class="result-card">
+      <div class="result-icon">🏆</div>
+      <h2>Matching Complete!</h2>
+      <p class="muted">Excellent! You matched all economic concepts.</p>
+      <div class="result-score">${state.score} POINTS</div>
+      <p>+${state.xp} XP earned</p>
+      <button class="primary-button" data-back-games>
+        BACK TO GAME CENTER
+      </button>
+    </div>
+  `;
 }
 
 /* =====================================================
@@ -2271,7 +2513,8 @@ function renderGameReports(sessions, players, ranking) {
     "Quiz Arena",
     "Memory Match",
     "Sorting Rush",
-    "Word Scramble"
+    "Word Scramble",
+    "Match the Economy"
   ];
 
   const totalXP = sessions.reduce(

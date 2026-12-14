@@ -665,3 +665,57 @@ td{color:var(--muted)}
   }
 
 }
+
+/* ==========================================
+   FINANCEVERSE - INTRO TEXT VISIBILITY
+========================================== */
+
+/* Tulisan WELCOME */
+.intro-overline {
+  color: #f3c66b !important;
+  font-size: 13px !important;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-shadow:
+    0 0 8px rgba(243, 198, 107, 0.8),
+    0 0 20px rgba(243, 198, 107, 0.35);
+  opacity: 1;
+  position: relative;
+  z-index: 10;
+}
+
+/* Tulisan tagline */
+.intro-tagline {
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px rgba(255,255,255,0.5);
+  opacity: 1;
+  position: relative;
+  z-index: 10;
+}
+
+/* Logo FINANCEVERSE */
+.intro-content h1 {
+  color: #ffffff;
+  text-shadow:
+    0 0 12px #9273ff,
+    0 0 30px #9273ff,
+    0 0 55px rgba(146, 115, 255, 0.5);
+  position: relative;
+  z-index: 10;
+}
+
+/* Penyesuaian HP */
+@media (max-width: 650px) {
+  .intro-overline {
+    font-size: 10px !important;
+    letter-spacing: 2px;
+  }
+
+  .intro-tagline {
+    font-size: 9px !important;
+    letter-spacing: 1px;
+  }
+}
